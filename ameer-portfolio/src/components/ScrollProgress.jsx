@@ -4,9 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Page scroll progress: a hairline along the navbar's bottom edge, inside the content container. */
 export default function ScrollProgress() {
   const lineRef = useRef(null);
-  const dotRef = useRef(null);
 
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,12 +17,8 @@ export default function ScrollProgress() {
         start: 'top top',
         end: 'bottom bottom',
         onUpdate: (self) => {
-          const p = self.progress;
           if (lineRef.current) {
-            lineRef.current.style.transform = `scaleY(${p})`;
-          }
-          if (dotRef.current) {
-            dotRef.current.style.top = `${p * 100}%`;
+            lineRef.current.style.transform = `scaleX(${self.progress})`;
           }
         },
       });
@@ -32,26 +28,14 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div
-      aria-hidden="true"
-      className="hidden md:block fixed start-0 top-0 bottom-0 w-[2px] z-30 pointer-events-none"
-    >
-      {/* Background track (subtle gold line) */}
-      <div className="absolute inset-0 bg-[rgba(212,175,55,0.12)]" />
-
-      {/* Progress fill line (Gold) */}
-      <div
-        ref={lineRef}
-        className="absolute top-0 start-0 w-full h-full bg-accent origin-top will-change-transform"
-        style={{ transform: 'scaleY(0)' }}
-      />
-
-      {/* Glowing tip dot (Gold) */}
-      <div
-        ref={dotRef}
-        className="absolute start-[-2px] w-[6px] h-[6px] -translate-y-1/2 rounded-full bg-accent shadow-[0_0_12px_rgba(212,175,55,0.8)] will-change-[top]"
-        style={{ top: '0%' }}
-      />
+    <div aria-hidden="true" className="hidden md:block absolute bottom-0 inset-x-0 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div
+          ref={lineRef}
+          className="h-[2px] bg-accent origin-left rtl:origin-right will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
 import LogoMark from './LogoMark';
 import LanguageSwitch from './LanguageSwitch';
+import ScrollProgress from './ScrollProgress';
 import { Link } from '../router';
 import { useLang } from '../i18n/LanguageContext';
 
@@ -157,6 +158,7 @@ export default function Navbar({ isHome = true }) {
             </button>
           </div>
         </div>
+        <ScrollProgress />
       </header>
 
       {/* Mobile Fullscreen Menu Overlay (Navy Background) */}

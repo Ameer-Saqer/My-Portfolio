@@ -6,7 +6,6 @@ import { useRoute, consumeHomeScroll, scrollToId } from './router';
 import { useLang } from './i18n/LanguageContext';
 import Loader from './components/Loader';
 import CursorSpotlight from './components/CursorSpotlight';
-import ScrollProgress from './components/ScrollProgress';
 import Grain from './components/Grain';
 import SectionDivider from './components/SectionDivider';
 import Navbar from './components/Navbar';
@@ -137,13 +136,10 @@ export default function App() {
       {/* 3. Initial Assemble Loader (plays once, home only) */}
       {showLoader && <Loader onComplete={handleLoaderComplete} />}
 
-      {/* 4. Edge Vertical Scroll Progress Indicator */}
-      <ScrollProgress />
-
-      {/* 5. Fixed Navigation Header */}
+      {/* 4. Fixed Navigation Header (includes the scroll progress line) */}
       <Navbar isHome={isHome} />
 
-      {/* 6. Main Flow */}
+      {/* 5. Main Flow */}
       <main id="main" className="relative z-10 w-full overflow-x-clip">
         {isHome ? (
           <Home loaderComplete={loaderComplete} />
@@ -154,7 +150,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 7. Footer */}
+      {/* 6. Footer */}
       <SectionDivider />
       <Footer />
     </div>
