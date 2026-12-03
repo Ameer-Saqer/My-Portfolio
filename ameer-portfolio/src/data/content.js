@@ -85,7 +85,7 @@ export const projects = [
     image: "/projects/level-up-hero.webp",
     imageAlt: { en: "Level Up Barber Shop website homepage", ar: "الصفحة الرئيسية لموقع صالون Level Up" },
     techStack: ["React", "Tailwind CSS"],
-    live: "https://level-up-barbershop.vercel.app",
+    live: "https://level-up-babershop.vercel.app",
     repo: "",
     caseStudy: {
       overview: {
@@ -369,9 +369,9 @@ export const services = {
         ar: "واجهات واضحة وسهلة الاستخدام، مصمّمة لتجعل التجربة الرقمية أسهل في الفهم والاستخدام.",
       },
       includes: [
-        { en: "User flows & wireframes", ar: "مسارات المستخدم والمخططات الأولية" },
-        { en: "High-fidelity UI in Figma", ar: "واجهات عالية الدقة في Figma" },
-        { en: "Clickable prototypes", ar: "نماذج أولية قابلة للنقر" },
+        { en: "User flows & wireframes", ar: "رحلة المستخدم والمخططات الأولية" },
+        { en: "High-fidelity UI in Figma", ar: "تصميم واجهات كاملة على فيجما" },
+        { en: "Clickable prototypes", ar: "نماذج تفاعلية قابلة للتجربة" },
       ],
     },
     {
@@ -382,9 +382,9 @@ export const services = {
         ar: "واجهات متجاوبة ومتقنة وتفاعلية، مبنيّة باهتمام بأدق التفاصيل.",
       },
       includes: [
-        { en: "Responsive React + Tailwind", ar: "واجهات متجاوبة بـReact وTailwind" },
-        { en: "Arabic (RTL) & English", ar: "العربية (RTL) والإنجليزية" },
-        { en: "Animations & performance polish", ar: "الحركات وتحسين الأداء" },
+        { en: "Responsive React + Tailwind", ar: "واجهات متجاوبة بـ React وTailwind" },
+        { en: "Arabic (RTL) & English", ar: "دعم كامل للعربي والإنجليزي" },
+        { en: "Animations & performance polish", ar: "حركات سلسة وأداء سريع" },
       ],
     },
   ],
