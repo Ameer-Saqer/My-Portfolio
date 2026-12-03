@@ -73,7 +73,7 @@ export const projects = [
     title: { en: "Level Up — Barber Shop", ar: "Level Up — صالون حلاقة" },
     shortTitle: { en: "Level Up", ar: "Level Up" },
     category: { en: "Barbershop · Jacksonville Beach, FL", ar: "صالون حلاقة · جاكسونفيل بيتش، فلوريدا" },
-    year: "", // TODO(Ameer): confirm the year the site was built
+    year: "2026",
     role: {
       en: "Design & front-end development (UI/UX design and full build)",
       ar: "التصميم وتطوير الواجهات الأمامية (تصميم UI/UX والبناء الكامل)",
@@ -102,8 +102,10 @@ export const projects = [
       development: null,
       outcome: null, // no results or numbers — do not add
       screens: [
-        { src: "/projects/level-up.webp", w: 1280, h: 4884, caption: { en: "Homepage — desktop", ar: "الصفحة الرئيسية — الحاسوب" } },
-        // TODO: add mobile screenshots once they are in /public/projects/
+        { src: "/projects/level-up.webp", w: 1280, h: 4884, caption: { en: "Homepage", ar: "الصفحة الرئيسية" } },
+        { src: "/projects/level-up-mobile-hero.webp", w: 720, h: 1357, device: "mobile", caption: { en: "Hero", ar: "الواجهة الرئيسية" } },
+        { src: "/projects/level-up-mobile-services.webp", w: 720, h: 1345, device: "mobile", caption: { en: "Services & pricing", ar: "الخدمات والأسعار" } },
+        { src: "/projects/level-up-mobile-about.webp", w: 720, h: 1351, device: "mobile", caption: { en: "About", ar: "من نحن" } },
       ],
     },
     isTall: true,
@@ -165,6 +167,8 @@ export const projects = [
         { src: "/projects/kafeeli-about.webp", w: 1280, h: 4813, caption: { en: "About", ar: "من نحن" } },
         { src: "/projects/kafeeli-contact.webp", w: 1280, h: 3042, caption: { en: "Contact", ar: "تواصل معنا" } },
         { src: "/projects/kafeeli-dashboard.webp", w: 1280, h: 666, caption: { en: "Sponsor dashboard", ar: "لوحة تحكم الكفيل" } },
+        { src: "/projects/kafeeli-mobile-hero.webp", w: 720, h: 1343, device: "mobile", caption: { en: "For organizations", ar: "للمؤسسات" } },
+        { src: "/projects/kafeeli-mobile-about.webp", w: 720, h: 1350, device: "mobile", caption: { en: "About", ar: "من نحن" } },
       ],
     },
     // Home-page card behaviour

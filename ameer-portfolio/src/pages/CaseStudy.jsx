@@ -56,6 +56,30 @@ function BrowserFrame({ screen, url, label, tall = true, priority = false }) {
   );
 }
 
+/** Mobile screenshot inside a slim phone frame. */
+function PhoneFrame({ screen, label }) {
+  const { tr } = useLang();
+  const caption = tr(screen.caption);
+  return (
+    <figure className="flex-shrink-0 w-[68vw] max-w-[300px] md:w-auto md:max-w-[320px] mx-auto snap-center flex flex-col gap-3">
+      <div className="rounded-[2rem] p-2 bg-surface border border-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+        <div className="rounded-[1.5rem] overflow-hidden bg-navy-deep">
+          <img
+            src={screen.src}
+            alt={`${label} — ${caption}`}
+            width={screen.w}
+            height={screen.h}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-auto block"
+          />
+        </div>
+      </div>
+      <figcaption className="font-mono text-xs tracking-[0.18em] text-muted uppercase text-center">{caption}</figcaption>
+    </figure>
+  );
+}
+
 function NarrativeRow({ label, children, index }) {
   return (
     <motion.div
@@ -122,7 +146,9 @@ export default function CaseStudy({ slug }) {
     ['development', cs.development],
   ].filter(([, value]) => value);
 
-  const [heroScreen, ...restScreens] = cs.screens;
+  const desktopAll = cs.screens.filter((s) => s.device !== 'mobile');
+  const mobileScreens = cs.screens.filter((s) => s.device === 'mobile');
+  const [heroScreen, ...desktopScreens] = desktopAll;
 
   return (
     <article>
@@ -233,16 +259,33 @@ export default function CaseStudy({ slug }) {
       )}
 
       {/* 8. Screens */}
-      {restScreens.length > 0 && (
+      {(desktopScreens.length > 0 || mobileScreens.length > 0) && (
         <section className="bg-bg-deep py-16 sm:py-24 px-5 sm:px-8 lg:px-14">
           <div className="max-w-7xl mx-auto">
             <SectionLabel label={t('caseStudy.screens')} />
-            <p className="font-sans text-sm text-muted mb-10">{t('caseStudy.screensNote')}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-              {restScreens.map((screen) => (
-                <BrowserFrame key={screen.src} screen={screen} url={frameUrl} label={title} />
-              ))}
-            </div>
+
+            {desktopScreens.length > 0 && (
+              <div className="mb-16 last:mb-0">
+                <h3 className="font-mono text-xs tracking-[0.22em] text-accent uppercase font-bold mb-2">{t('caseStudy.screensDesktop')}</h3>
+                <p className="font-sans text-sm text-muted mb-8">{t('caseStudy.screensNote')}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+                  {desktopScreens.map((screen) => (
+                    <BrowserFrame key={screen.src} screen={screen} url={frameUrl} label={title} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {mobileScreens.length > 0 && (
+              <div>
+                <h3 className="font-mono text-xs tracking-[0.22em] text-accent uppercase font-bold mb-8">{t('caseStudy.screensMobile')}</h3>
+                <div className="flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible">
+                  {mobileScreens.map((screen) => (
+                    <PhoneFrame key={screen.src} screen={screen} label={title} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
