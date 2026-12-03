@@ -75,7 +75,7 @@ function FeaturedCard({ project, index }) {
         <p className="font-sans text-sm sm:text-base text-ink-muted leading-relaxed">{tr(project.description)}</p>
 
         <dl className="w-full border-t border-line-ink pt-4 grid gap-1">
-          <dt className="font-mono text-[11px] tracking-[0.2em] text-gold-ink uppercase font-bold">{t('work.role')}</dt>
+          <dt className="font-mono text-[11px] tracking-[0.2em] text-gold-label uppercase font-bold">{t('work.role')}</dt>
           <dd className="font-sans text-sm font-semibold text-ink">{tr(project.role)}</dd>
         </dl>
 
@@ -103,7 +103,7 @@ function FeaturedCard({ project, index }) {
               href={live}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-3 min-h-[48px] rounded-full font-mono text-xs uppercase tracking-widest font-bold text-ink hover:text-gold-ink transition-colors focus-ring-light"
+              className="inline-flex items-center gap-2 px-4 py-3 min-h-[48px] rounded-full font-mono text-xs uppercase tracking-widest font-bold text-ink hover:text-gold-label transition-colors focus-ring-light"
             >
               <span>{t('work.livePreview')}</span>
               <FiArrowUpRight aria-hidden="true" className="text-base" />
@@ -417,7 +417,7 @@ export default function Work() {
         </div>
 
         {/* Featured */}
-        <h3 className="mt-10 mb-6 font-mono text-xs tracking-[0.25em] text-gold-ink uppercase font-bold">{t('work.featured')}</h3>
+        <h3 className="mt-10 mb-6 font-mono text-xs tracking-[0.25em] text-gold-label uppercase font-bold">{t('work.featured')}</h3>
         <div className="flex flex-col gap-6 sm:gap-8">
           {featuredProjects.map((project, i) => (
             <FeaturedCard key={project.id} project={project} index={i} />
@@ -426,7 +426,7 @@ export default function Work() {
 
         {/* More projects heading */}
         <div className="mt-20 mb-6 flex items-center justify-between gap-6">
-          <h3 id="more-projects" className="font-mono text-xs tracking-[0.25em] text-gold-ink uppercase font-bold">{t('work.more')}</h3>
+          <h3 id="more-projects" className="font-mono text-xs tracking-[0.25em] text-gold-label uppercase font-bold">{t('work.more')}</h3>
           {(canPrev || canNext) && (
             <div className="hidden lg:flex items-center gap-3">
               <span className="me-2 font-mono text-xs tracking-widest text-ink-muted uppercase">{t('work.dragHint')}</span>

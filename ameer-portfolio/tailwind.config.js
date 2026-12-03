@@ -29,7 +29,8 @@ export default {
         'silver-card': '#F6F8FA',
         ink: '#0F1B2E', // Navy text on silver
         'ink-muted': '#4A5870', // Secondary text on silver (6:1)
-        'gold-ink': '#B8922C', // Gold on light sections (accent stays on navy)
+        'gold-ink': '#B8922C', // Gold for large headings on light sections
+        'gold-label': '#7A5E0B', // Gold for small text on light sections (5.2:1 on silver)
         'line-ink': 'rgba(15, 27, 46, 0.12)',
       },
       fontFamily: {

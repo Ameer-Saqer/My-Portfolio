@@ -12,7 +12,7 @@ export default function KindBadge({ kind, tone = 'light', className = '' }) {
     tone === 'light'
       ? isConcept
         ? 'border-ink/25 text-ink-muted bg-white/60'
-        : 'border-gold-ink/40 text-gold-ink bg-white/60'
+        : 'border-gold-ink/40 text-gold-label bg-white/60'
       : isConcept
         ? 'border-white/25 text-muted bg-bg/70'
         : 'border-accent/50 text-accent bg-bg/70';

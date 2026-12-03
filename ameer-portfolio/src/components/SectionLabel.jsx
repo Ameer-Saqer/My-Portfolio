@@ -8,7 +8,7 @@ import React from 'react';
 export default function SectionLabel({ label, className = '', tone = 'dark' }) {
   const match = label.match(/^(\d{2})(\s*\/\s*)(.*)$/);
   const light = tone === 'light';
-  const indexColor = light ? 'text-gold-ink' : 'text-accent';
+  const indexColor = light ? 'text-gold-label' : 'text-accent';
   const textColor = light ? 'text-ink-muted' : 'text-muted';
 
   return (

@@ -89,7 +89,7 @@ function NarrativeRow({ label, children, index }) {
       transition={{ duration: 0.7, ease: EASE }}
       className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-10 py-8 sm:py-10 border-t border-line-ink first:border-t-0"
     >
-      <h2 className="lg:col-span-4 flex items-baseline gap-3 font-mono text-xs tracking-[0.22em] text-gold-ink uppercase font-bold">
+      <h2 className="lg:col-span-4 flex items-baseline gap-3 font-mono text-xs tracking-[0.22em] text-gold-label uppercase font-bold">
         <span dir="ltr">{String(index).padStart(2, '0')}</span>
         <span>{label}</span>
       </h2>
@@ -294,7 +294,7 @@ export default function CaseStudy({ slug }) {
       <section className="bg-silver text-ink py-16 sm:py-24 px-5 sm:px-8 lg:px-14">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className={cs.outcome ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            <h2 className="font-mono text-xs tracking-[0.22em] text-gold-ink uppercase font-bold mb-5">{t('caseStudy.tech')}</h2>
+            <h2 className="font-mono text-xs tracking-[0.22em] text-gold-label uppercase font-bold mb-5">{t('caseStudy.tech')}</h2>
             <ul className="flex flex-wrap gap-2">
               {project.techStack.map((tech) => (
                 <li key={tech} className="px-4 py-2 rounded-full border border-line-ink bg-white font-mono text-xs tracking-wider text-ink">
@@ -305,7 +305,7 @@ export default function CaseStudy({ slug }) {
           </div>
           {cs.outcome && (
             <div className="lg:col-span-7">
-              <h2 className="font-mono text-xs tracking-[0.22em] text-gold-ink uppercase font-bold mb-5">{t('caseStudy.outcome')}</h2>
+              <h2 className="font-mono text-xs tracking-[0.22em] text-gold-label uppercase font-bold mb-5">{t('caseStudy.outcome')}</h2>
               <p className="font-display heading-display text-[clamp(1.6rem,3vw,2.5rem)] uppercase text-ink tracking-tight">{tr(cs.outcome)}</p>
             </div>
           )}
