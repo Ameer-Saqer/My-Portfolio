@@ -1,9 +1,23 @@
 <!doctype html>
-<html lang="en" class="bg-[#0F1B2E] text-white selection:bg-[#D4AF37] selection:text-[#0F1B2E]">
+<html lang="en" dir="ltr" class="bg-[#0F1B2E] text-white selection:bg-[#D4AF37] selection:text-[#0F1B2E]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F1B2E" />
+
+    <!-- Apply the saved language before first paint (prevents an LTR→RTL flash) -->
+    <script>
+      (function () {
+        try {
+          var p = new URLSearchParams(location.search).get('lang');
+          var l = p === 'ar' || p === 'en' ? p : localStorage.getItem('lang');
+          if (l === 'ar') {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Favicon Variants & Web Manifest -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -12,26 +26,32 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="canonical" href="https://ameer-saqer.vercel.app/" />
+    <link rel="canonical" href="https://www.ameer-saqer.me/" />
+    <link rel="alternate" hreflang="en" href="https://www.ameer-saqer.me/" />
+    <link rel="alternate" hreflang="ar" href="https://www.ameer-saqer.me/?lang=ar" />
+    <link rel="alternate" hreflang="x-default" href="https://www.ameer-saqer.me/" />
 
-    <title>Ameer Saqer | UI/UX Designer & Front-End Developer</title>
-    <meta name="description" content="UI/UX designer and front-end developer from Gaza. I design in Figma and build in React & Tailwind, with Arabic RTL interfaces. Open to remote and freelance work." />
+    <title>Ameer Saqer | Web Designer &amp; Developer</title>
+    <meta name="description" content="Ameer Saqer designs and develops professional websites, combining UI/UX design and front-end development to create meaningful digital experiences for businesses." />
 
     <!-- Open Graph / Facebook / LinkedIn -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ameer-saqer.vercel.app/" />
-    <meta property="og:title" content="Ameer Saqer | UI/UX Designer & Front-End Developer" />
-    <meta property="og:description" content="UI/UX designer and front-end developer from Gaza. I design in Figma and build in React & Tailwind, with Arabic RTL interfaces. Open to remote and freelance work." />
-    <meta property="og:image" content="https://ameer-saqer.vercel.app/og-image.png" />
+    <meta property="og:url" content="https://www.ameer-saqer.me/" />
+    <meta property="og:site_name" content="Ameer Saqer" />
+    <meta property="og:title" content="Ameer Saqer | Web Designer &amp; Developer" />
+    <meta property="og:description" content="Ameer Saqer designs and develops professional websites, combining UI/UX design and front-end development to create meaningful digital experiences for businesses." />
+    <meta property="og:image" content="https://www.ameer-saqer.me/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Ameer Saqer — UI/UX Designer & Front-End Developer" />
+    <meta property="og:image:alt" content="Ameer Saqer — Web Designer &amp; Developer" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ameer Saqer | UI/UX Designer & Front-End Developer" />
-    <meta name="twitter:description" content="UI/UX designer and front-end developer from Gaza. I design in Figma and build in React & Tailwind, with Arabic RTL interfaces. Open to remote and freelance work." />
-    <meta name="twitter:image" content="https://ameer-saqer.vercel.app/og-image.png" />
+    <meta name="twitter:title" content="Ameer Saqer | Web Designer &amp; Developer" />
+    <meta name="twitter:description" content="Ameer Saqer designs and develops professional websites, combining UI/UX design and front-end development to create meaningful digital experiences for businesses." />
+    <meta name="twitter:image" content="https://www.ameer-saqer.me/og-image.png" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -39,13 +59,13 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Ameer Saqer",
-      "jobTitle": "UI/UX Designer & Front-End Developer",
-      "url": "https://ameer-saqer.vercel.app",
-      "image": "https://ameer-saqer.vercel.app/og-image.png",
+      "jobTitle": "Web Designer & Developer",
+      "url": "https://www.ameer-saqer.me",
+      "image": "https://www.ameer-saqer.me/og-image.png",
       "email": "mailto:ameer.saqer05@gmail.com",
       "address": { "@type": "PostalAddress", "addressLocality": "Gaza", "addressCountry": "PS" },
       "alumniOf": { "@type": "CollegeOrUniversity", "name": "Islamic University of Gaza" },
-      "knowsAbout": ["UI/UX Design", "Figma", "React", "Tailwind CSS", "JavaScript", "Arabic RTL interfaces"],
+      "knowsAbout": ["Web Design", "Website Development", "UI/UX Design", "Front-End Development", "Figma", "React", "Tailwind CSS", "JavaScript", "Arabic RTL interfaces"],
       "sameAs": [
         "https://www.linkedin.com/in/ameer-saqer",
         "https://github.com/Ameer-Saqer",
@@ -61,9 +81,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Core Critical Fonts (Display, Body Sans & Mono) -->
+    <!-- Core Critical Fonts (Display, Body Sans, Mono, and Cairo for Arabic — Cairo files only download when Arabic text renders) -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 

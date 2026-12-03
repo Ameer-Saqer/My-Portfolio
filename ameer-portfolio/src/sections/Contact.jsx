@@ -4,57 +4,88 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SectionLabel from '../components/SectionLabel';
 import Reveal from '../components/Reveal';
 import { profile } from '../data/content';
-import { FiMail, FiPhone, FiGithub, FiLinkedin, FiInstagram, FiArrowUpRight, FiCheck } from 'react-icons/fi';
+import { useLang } from '../i18n/LanguageContext';
+import { FiMail, FiPhone, FiGithub, FiLinkedin, FiInstagram, FiArrowUpRight, FiCheck, FiChevronDown } from 'react-icons/fi';
+
+const EMPTY = { name: '', email: '', projectType: '', message: '', website: '' };
+const PROJECT_TYPES = ['website', 'uiux', 'frontend', 'unsure'];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Accepts "example.com", "www.example.com/page", "https://example.com"
+const URL_RE = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i;
+
+const inputBase =
+  'peer w-full bg-transparent border-b py-2.5 font-sans text-sm sm:text-base text-white placeholder-transparent focus:outline-none transition-colors';
+const labelBase =
+  'absolute start-0 top-3 font-mono text-xs tracking-wider text-muted pointer-events-none transition-all duration-200 uppercase peer-focus:-top-2 peer-focus:text-accent peer-[:not(:placeholder-shown)]:-top-2';
+
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <span id={id} className="font-mono text-xs text-accent mt-1.5">
+      {message}
+    </span>
+  );
+}
 
 export default function Contact() {
+  const { t } = useLang();
   const sectionRef = useRef(null);
+  const formRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
   useEffect(() => {
     ScrollTrigger.refresh();
   }, []);
 
-  // Form states
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState(EMPTY);
   const [botcheck, setBotcheck] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
 
-  // Form validation & submission
+  const update = (field) => (e) => {
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    if (failed) setFailed(false);
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
+  };
+
   const validate = () => {
-    const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Name is required';
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email address';
-    }
-    if (!formData.message.trim()) newErrors.message = 'Message is required';
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const next = {};
+    if (!formData.name.trim()) next.name = 'name';
+    if (!formData.email.trim()) next.email = 'email';
+    else if (!EMAIL_RE.test(formData.email.trim())) next.email = 'emailInvalid';
+    if (!formData.projectType) next.projectType = 'projectType';
+    if (!formData.message.trim()) next.message = 'message';
+    if (formData.website.trim() && !URL_RE.test(formData.website.trim())) next.website = 'website';
+    setErrors(next);
+
+    // Move focus to the first invalid field
+    const first = ['name', 'email', 'projectType', 'message', 'website'].find((k) => next[k]);
+    if (first) formRef.current?.querySelector(`#contact-${first}`)?.focus();
+    return !first;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMessage('');
+    if (inFlight.current || submitted) return; // prevent duplicate submissions
+    setFailed(false);
 
-    // Spam protection: if honeypot is checked, silently show success without sending
+    // Honeypot: bots tick the hidden box — pretend success without sending
     if (botcheck) {
       setSubmitted(true);
-      setFormData({ name: '', email: '', phone: '', message: '' });
+      setFormData(EMPTY);
       return;
     }
 
     if (!validate()) return;
 
+    inFlight.current = true;
     setSubmitting(true);
+
+    const typeLabel = t(`contact.types.${formData.projectType}`);
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -62,96 +93,81 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: profile.web3formsKey,
-          subject: `New portfolio message from ${formData.name}`,
+          subject: `New project inquiry from ${formData.name.trim()} — ${typeLabel}`,
           from_name: 'Ameer Saqer Portfolio',
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          message: formData.message,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          project_type: typeLabel,
+          existing_website: formData.website.trim() || '—',
+          message: formData.message.trim(),
+          language: document.documentElement.lang,
           botcheck: false,
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
-      if (data && data.success === true) {
+      if (res.ok && data && data.success === true) {
         setSubmitted(true);
-        setFormData({ name: '', email: '', phone: '', message: '' });
+        setFormData(EMPTY);
         setErrors({});
       } else {
-        setErrorMessage("Couldn't send your message. Please try again or message me on WhatsApp.");
+        setFailed(true);
       }
     } catch (err) {
       console.error('Submission error:', err);
-      setErrorMessage("Couldn't send your message. Please try again or message me on WhatsApp.");
+      setFailed(true);
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   };
 
+  const errorProps = (field) => ({
+    'aria-invalid': errors[field] ? 'true' : undefined,
+    'aria-describedby': errors[field] ? `contact-${field}-error` : undefined,
+  });
+  const borderFor = (field) => (errors[field] ? 'border-accent' : 'border-line focus:border-accent');
+
+  const socialBtn =
+    'w-11 h-11 rounded-full border border-line flex items-center justify-center text-white hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring';
+
   const contactInfoBlock = (
     <div className="flex flex-col gap-6 w-full">
       <div className="flex flex-col gap-4">
-        {/* Email row */}
-        <a
-          href={`mailto:${profile.email}`}
-          className="flex items-center gap-3.5 text-muted hover:text-accent transition-colors group min-h-[44px]"
-        >
+        <a href={`mailto:${profile.email}`} className="flex items-center gap-3.5 text-muted hover:text-accent transition-colors group min-h-[44px] focus-ring rounded-xl">
           <div className="w-10 h-10 rounded-xl border border-line flex items-center justify-center text-accent group-hover:border-accent group-hover:bg-accent group-hover:text-[#0F1B2E] transition-all duration-300 flex-shrink-0">
-            <FiMail className="text-base" />
+            <FiMail className="text-base" aria-hidden="true" />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-mono text-[10px] tracking-widest text-muted uppercase">Email</span>
-            <span className="font-sans text-xs sm:text-sm font-semibold text-white group-hover:text-accent transition-colors truncate">
+            <span className="font-mono text-[11px] tracking-widest text-muted uppercase">{t('contact.emailLabel')}</span>
+            <span className="font-sans text-xs sm:text-sm font-semibold text-white group-hover:text-accent transition-colors truncate" dir="ltr">
               {profile.email}
             </span>
           </div>
         </a>
 
-        {/* Phone row */}
-        <a
-          href={`tel:${profile.phone.replace(/\s+/g, '')}`}
-          className="flex items-center gap-3.5 text-muted hover:text-accent transition-colors group min-h-[44px]"
-        >
+        <a href={`tel:${profile.phone.replace(/\s+/g, '')}`} className="flex items-center gap-3.5 text-muted hover:text-accent transition-colors group min-h-[44px] focus-ring rounded-xl">
           <div className="w-10 h-10 rounded-xl border border-line flex items-center justify-center text-accent group-hover:border-accent group-hover:bg-accent group-hover:text-[#0F1B2E] transition-all duration-300 flex-shrink-0">
-            <FiPhone className="text-base" />
+            <FiPhone className="text-base" aria-hidden="true" />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-mono text-[10px] tracking-widest text-muted uppercase">Phone / WhatsApp</span>
-            <span className="font-sans text-xs sm:text-sm font-semibold text-white group-hover:text-accent transition-colors truncate">
+            <span className="font-mono text-[11px] tracking-widest text-muted uppercase">{t('contact.phoneLabel')}</span>
+            <span className="font-sans text-xs sm:text-sm font-semibold text-white group-hover:text-accent transition-colors truncate" dir="ltr">
               {profile.phone}
             </span>
           </div>
         </a>
       </div>
 
-      {/* 3 Round Social Icon Buttons */}
       <div className="flex items-center gap-3 pt-2">
-        <a
-          href={profile.socials.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub profile"
-          className="w-11 h-11 rounded-full border border-line flex items-center justify-center text-white hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring"
-        >
-          <FiGithub className="text-lg" />
-        </a>
-        <a
-          href={profile.socials.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn profile"
-          className="w-11 h-11 rounded-full border border-line flex items-center justify-center text-white hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring"
-        >
+        <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={socialBtn}>
           <FiLinkedin className="text-lg" />
         </a>
-        <a
-          href={profile.socials.instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram profile"
-          className="w-11 h-11 rounded-full border border-line flex items-center justify-center text-white hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring"
-        >
+        <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={socialBtn}>
+          <FiGithub className="text-lg" />
+        </a>
+        <a href={profile.socials.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={socialBtn}>
           <FiInstagram className="text-lg" />
         </a>
       </div>
@@ -159,58 +175,52 @@ export default function Contact() {
   );
 
   return (
-    <section id="contact" ref={sectionRef} className="relative py-24 sm:py-32 bg-bg border-t border-line overflow-hidden">
+    <section id="contact" ref={sectionRef} className="relative py-24 sm:py-32 bg-bg overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
-          {/* Left Column (5 cols, sticky or full-height on desktop) */}
+          {/* Start Column */}
           <div className="lg:col-span-5 flex flex-col items-start justify-between">
             <div>
-              <SectionLabel label="04 / YOUR NEXT PROJECT" />
+              <SectionLabel label={t('contact.label')} />
 
               <div className="my-4">
                 <Reveal>
-                  <h2 className="font-display heading-display text-[clamp(2.75rem,5.5vw,4.75rem)] uppercase text-white tracking-tight">
-                    <span>LET'S BUILD</span>
-                    <span className="block text-accent mt-[0.05em]">
-                      TOGETHER<span className="text-accent ml-1">.</span>
+                  <h2 className="font-display heading-display text-[clamp(2.6rem,5.2vw,4.6rem)] uppercase text-white tracking-tight">
+                    <span className="block">{t('contact.titleA')}</span>
+                    <span className="block text-accent mt-[0.08em]">
+                      {t('contact.titleB')}
+                      <span className="ms-1">.</span>
                     </span>
                   </h2>
                 </Reveal>
               </div>
 
-              <p className="font-sans text-sm sm:text-base text-muted leading-relaxed mb-6">
-                Got an idea? Let's make something worth visiting.
-              </p>
+              <p className="font-sans text-sm sm:text-base text-muted leading-relaxed mb-6 max-w-md">{t('contact.description')}</p>
 
-              {/* Availability Pill with Gold Dot */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-line bg-surface/60 mb-6">
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border border-line bg-surface/60 mb-6 max-w-full">
                 <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.85)] flex-shrink-0" />
-                <span className="font-mono text-[11px] sm:text-xs tracking-wider text-accent uppercase font-bold">
-                  AVAILABLE FOR FREELANCE · REPLIES WITHIN 24H
+                <span className="font-mono text-[11px] sm:text-xs tracking-wider text-accent uppercase font-bold leading-relaxed">
+                  {t('contact.availability')}
                 </span>
               </div>
 
-              {/* Single Primary Action Button: Chat on WhatsApp */}
               <div className="w-full mb-8">
                 <a
                   href={profile.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold hover:bg-white border border-accent hover:border-white transition-all duration-300 min-h-[44px] shadow-lg shadow-accent/20 focus-ring"
+                  className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-accent text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-accent hover:text-[#0F1B2E] transition-all duration-300 min-h-[48px] focus-ring"
                 >
-                  <span>Chat on WhatsApp</span>
-                  <FiArrowUpRight className="text-base transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <span>{t('contact.whatsapp')}</span>
+                  <FiArrowUpRight aria-hidden="true" className="text-base transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </a>
               </div>
             </div>
 
-            {/* Desktop Contact Details & Social Icons (pinned to bottom of column) */}
-            <div className="hidden lg:block w-full pt-6 border-t border-line/60 mt-8">
-              {contactInfoBlock}
-            </div>
+            <div className="hidden lg:block w-full pt-6 border-t border-line/60 mt-8">{contactInfoBlock}</div>
           </div>
 
-          {/* Right Column (7 cols): Single Form Card */}
+          {/* End Column: Form Card */}
           <div className="lg:col-span-7 w-full flex flex-col">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -218,176 +228,198 @@ export default function Contact() {
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="rounded-2xl border border-line bg-white/[0.02] p-6 sm:p-8 lg:p-10 shadow-[0_0_40px_rgba(212,175,55,0.04)] flex flex-col h-full"
             >
-              <span className="font-mono text-xs tracking-[0.25em] text-accent uppercase mb-6 block">
-                SEND A MESSAGE
-              </span>
+              <h3 className="font-display heading-display text-3xl sm:text-4xl uppercase text-white tracking-tight">{t('contact.formTitle')}</h3>
+              <p className="font-sans text-sm text-muted mt-2 mb-8">{t('contact.formIntro')}</p>
 
-              <form onSubmit={handleSubmit} className="flex flex-col flex-1 gap-6">
-                {/* Honeypot spam protection (hidden from humans, trips bots) */}
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 gap-7" aria-busy={submitting}>
+                {/* Honeypot spam protection (hidden from humans and assistive tech) */}
                 <input
                   type="checkbox"
                   name="botcheck"
                   className="hidden"
                   tabIndex={-1}
+                  aria-hidden="true"
                   autoComplete="off"
                   checked={botcheck}
                   onChange={(e) => setBotcheck(e.target.checked)}
                 />
 
-                {/* Name & Email side-by-side */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
                   {/* Name */}
                   <div className="relative flex flex-col pt-3">
                     <input
                       type="text"
-                      id="name"
+                      id="contact-name"
                       name="name"
+                      autoComplete="name"
+                      required
                       value={formData.name}
-                      onChange={(e) => {
-                        setFormData({ ...formData, name: e.target.value });
-                        if (errorMessage) setErrorMessage('');
-                        if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
-                      }}
+                      onChange={update('name')}
                       placeholder=" "
-                      className="peer w-full bg-transparent border-b border-line focus:border-accent py-2.5 font-sans text-sm sm:text-base text-white placeholder-transparent focus:outline-none transition-colors"
+                      className={`${inputBase} ${borderFor('name')}`}
+                      {...errorProps('name')}
                     />
-                    <label
-                      htmlFor="name"
-                      className="absolute left-0 top-3 font-mono text-xs tracking-wider text-muted pointer-events-none transition-all duration-200 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-accent peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:text-xs uppercase"
-                    >
-                      Your Name *
+                    <label htmlFor="contact-name" className={labelBase}>
+                      {t('contact.name')} <span aria-hidden="true">*</span>
+                      <span className="sr-only">({t('contact.required')})</span>
                     </label>
-                    {errors.name && (
-                      <span className="font-mono text-xs text-accent mt-1">{errors.name}</span>
-                    )}
+                    <FieldError id="contact-name-error" message={errors.name && t(`contact.errors.${errors.name}`)} />
                   </div>
 
                   {/* Email */}
                   <div className="relative flex flex-col pt-3">
                     <input
                       type="email"
-                      id="email"
+                      id="contact-email"
                       name="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      dir="ltr"
+                      required
                       value={formData.email}
-                      onChange={(e) => {
-                        setFormData({ ...formData, email: e.target.value });
-                        if (errorMessage) setErrorMessage('');
-                        if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
-                      }}
+                      onChange={update('email')}
                       placeholder=" "
-                      className="peer w-full bg-transparent border-b border-line focus:border-accent py-2.5 font-sans text-sm sm:text-base text-white placeholder-transparent focus:outline-none transition-colors"
+                      className={`${inputBase} ${borderFor('email')} rtl:text-right`}
+                      {...errorProps('email')}
                     />
-                    <label
-                      htmlFor="email"
-                      className="absolute left-0 top-3 font-mono text-xs tracking-wider text-muted pointer-events-none transition-all duration-200 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-accent peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:text-xs uppercase"
-                    >
-                      Your Email *
+                    <label htmlFor="contact-email" className={labelBase}>
+                      {t('contact.email')} <span aria-hidden="true">*</span>
+                      <span className="sr-only">({t('contact.required')})</span>
                     </label>
-                    {errors.email && (
-                      <span className="font-mono text-xs text-accent mt-1">{errors.email}</span>
-                    )}
+                    <FieldError id="contact-email-error" message={errors.email && t(`contact.errors.${errors.email}`)} />
                   </div>
                 </div>
 
-                {/* Phone */}
-                <div className="relative flex flex-col pt-3">
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={(e) => {
-                      setFormData({ ...formData, phone: e.target.value });
-                      if (errorMessage) setErrorMessage('');
-                    }}
-                    placeholder=" "
-                    className="peer w-full bg-transparent border-b border-line focus:border-accent py-2.5 font-sans text-sm sm:text-base text-white placeholder-transparent focus:outline-none transition-colors"
-                  />
-                  <label
-                    htmlFor="phone"
-                    className="absolute left-0 top-3 font-mono text-xs tracking-wider text-muted pointer-events-none transition-all duration-200 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-accent peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:text-xs uppercase"
-                  >
-                    Phone Number (optional)
-                  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                  {/* Project type */}
+                  <div className="relative flex flex-col pt-3">
+                    <label htmlFor="contact-projectType" className="absolute start-0 -top-2 font-mono text-xs tracking-wider text-muted uppercase pointer-events-none">
+                      {t('contact.projectType')} <span aria-hidden="true">*</span>
+                      <span className="sr-only">({t('contact.required')})</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="contact-projectType"
+                        name="projectType"
+                        required
+                        value={formData.projectType}
+                        onChange={update('projectType')}
+                        className={`w-full appearance-none bg-transparent border-b py-2.5 pe-8 font-sans text-sm sm:text-base focus:outline-none transition-colors ${borderFor('projectType')} ${
+                          formData.projectType ? 'text-white' : 'text-muted'
+                        }`}
+                        {...errorProps('projectType')}
+                      >
+                        <option value="" disabled className="bg-bg text-muted">
+                          {t('contact.projectTypePlaceholder')}
+                        </option>
+                        {PROJECT_TYPES.map((type) => (
+                          <option key={type} value={type} className="bg-bg text-white">
+                            {t(`contact.types.${type}`)}
+                          </option>
+                        ))}
+                      </select>
+                      <FiChevronDown aria-hidden="true" className="pointer-events-none absolute end-1 top-1/2 -translate-y-1/2 text-accent" />
+                    </div>
+                    <FieldError id="contact-projectType-error" message={errors.projectType && t(`contact.errors.${errors.projectType}`)} />
+                  </div>
+
+                  {/* Existing website (optional) */}
+                  <div className="relative flex flex-col pt-3">
+                    <input
+                      type="text"
+                      id="contact-website"
+                      name="website"
+                      autoComplete="url"
+                      inputMode="url"
+                      dir="ltr"
+                      value={formData.website}
+                      onChange={update('website')}
+                      placeholder=" "
+                      className={`${inputBase} ${borderFor('website')} rtl:text-right`}
+                      {...errorProps('website')}
+                    />
+                    <label htmlFor="contact-website" className={labelBase}>
+                      {t('contact.website')}
+                    </label>
+                    <FieldError id="contact-website-error" message={errors.website && t(`contact.errors.${errors.website}`)} />
+                  </div>
                 </div>
 
-                {/* Message (flex-1 so it expands and fills the card on desktop) */}
+                {/* Project description */}
                 <div className="relative flex flex-col pt-3 flex-1">
                   <textarea
-                    id="message"
+                    id="contact-message"
                     name="message"
                     rows="4"
+                    required
                     value={formData.message}
-                    onChange={(e) => {
-                      setFormData({ ...formData, message: e.target.value });
-                      if (errorMessage) setErrorMessage('');
-                      if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
-                    }}
+                    onChange={update('message')}
                     placeholder=" "
-                    className="peer w-full bg-transparent border-b border-line focus:border-accent py-2.5 font-sans text-sm sm:text-base text-white placeholder-transparent focus:outline-none transition-colors resize-none flex-1 min-h-[160px]"
+                    className={`${inputBase} ${borderFor('message')} resize-none flex-1 min-h-[150px]`}
+                    aria-invalid={errors.message ? 'true' : undefined}
+                    aria-describedby={`contact-message-hint${errors.message ? ' contact-message-error' : ''}`}
                   />
-                  <label
-                    htmlFor="message"
-                    className="absolute left-0 top-3 font-mono text-xs tracking-wider text-muted pointer-events-none transition-all duration-200 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-accent peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:text-xs uppercase"
-                  >
-                    Project Details & Timeline *
+                  <label htmlFor="contact-message" className={labelBase}>
+                    {t('contact.message')} <span aria-hidden="true">*</span>
+                    <span className="sr-only">({t('contact.required')})</span>
                   </label>
-                  {errors.message && (
-                    <span className="font-mono text-xs text-accent mt-1">{errors.message}</span>
-                  )}
+                  <span id="contact-message-hint" className="font-sans text-xs text-dim mt-1.5">
+                    {t('contact.messageHint')}
+                  </span>
+                  <FieldError id="contact-message-error" message={errors.message && t(`contact.errors.${errors.message}`)} />
                 </div>
 
-                {/* Inline Status Announcement (Success / Error) */}
-                {errorMessage && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="p-4 rounded-xl border border-accent/40 bg-accent-soft/20 text-white font-sans text-sm flex items-center gap-2"
-                  >
-                    <span>
-                      Couldn't send your message. Please try again or message me on{' '}
+                {/* Live status region (success / error) */}
+                <div role="status" aria-live="polite">
+                  {failed && (
+                    <div className="p-4 rounded-xl border border-accent/40 bg-accent-soft/20 text-white font-sans text-sm">
+                      {t('contact.errorA')}{' '}
                       <a
                         href={profile.whatsapp}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-accent underline font-semibold hover:text-white transition-colors"
                       >
-                        WhatsApp
+                        {t('contact.errorLink')}
                       </a>
                       .
-                    </span>
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {submitted && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="p-4 rounded-xl border border-accent/40 bg-accent-soft/20 text-white font-sans text-sm flex items-center gap-2"
-                  >
-                    <FiCheck className="text-accent text-base flex-shrink-0" />
-                    <span>Thank you! Your message has been sent successfully.</span>
-                  </div>
-                )}
+                  {submitted && (
+                    <div className="p-4 rounded-xl border border-accent/40 bg-accent-soft/20 text-white font-sans text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <FiCheck aria-hidden="true" className="text-accent text-base flex-shrink-0" />
+                      <span className="flex-1">{t('contact.success')}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSubmitted(false)}
+                        className="font-mono text-xs uppercase tracking-widest text-accent hover:text-white underline underline-offset-4 min-h-[44px] focus-ring rounded-sm"
+                      >
+                        {t('contact.sendAnother')}
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-                {/* Submit Button (Full width on mobile, right-aligned on desktop, at bottom of card) */}
-                <div className="pt-2 mt-auto flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-4">
+                <div className="pt-1 mt-auto flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-4">
                   <button
                     type="submit"
                     disabled={submitting || submitted}
-                    className="group px-8 py-4 rounded-full bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold hover:bg-white border border-accent hover:border-white transition-all duration-300 focus-ring flex items-center justify-center gap-3 disabled:opacity-50 shadow-lg shadow-accent/25 min-h-[44px] w-full sm:w-auto"
+                    className="group px-8 py-4 rounded-full bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold hover:bg-white border border-accent hover:border-white transition-all duration-300 focus-ring flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-accent/25 min-h-[48px] w-full sm:w-auto"
                   >
                     {submitted ? (
                       <>
-                        <FiCheck className="text-base text-[#0F1B2E]" />
-                        <span className="text-[#0F1B2E]">Message Sent</span>
+                        <FiCheck aria-hidden="true" className="text-base" />
+                        <span>{t('contact.sent')}</span>
                       </>
                     ) : submitting ? (
-                      <span className="text-[#0F1B2E]">Sending...</span>
+                      <span>{t('contact.sending')}</span>
                     ) : (
                       <>
-                        <span className="text-[#0F1B2E]">Send Message</span>
-                        <span className="text-[#0F1B2E] transition-transform duration-300 group-hover:translate-x-1">→</span>
+                        <span>{t('contact.submit')}</span>
+                        <span aria-hidden="true" className="inline-block flip-rtl transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                          →
+                        </span>
                       </>
                     )}
                   </button>
@@ -395,10 +427,7 @@ export default function Contact() {
               </form>
             </motion.div>
 
-            {/* Mobile Contact Details & Social Icons (below form card) */}
-            <div className="block lg:hidden w-full pt-8 mt-10 border-t border-line/60">
-              {contactInfoBlock}
-            </div>
+            <div className="block lg:hidden w-full pt-8 mt-10 border-t border-line/60">{contactInfoBlock}</div>
           </div>
         </div>
       </div>

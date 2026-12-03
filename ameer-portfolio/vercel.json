@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/work/:slug", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

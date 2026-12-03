@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function Loader({ onComplete }) {
   const [percent, setPercent] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [skipped, setSkipped] = useState(false);
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
@@ -16,6 +17,8 @@ export default function Loader({ onComplete }) {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (prefersReducedMotion) {
+      // Skip the intro entirely (previously the overlay stayed mounted and blocked the page)
+      setSkipped(true);
       onCompleteRef.current?.();
       return;
     }
@@ -70,6 +73,8 @@ export default function Loader({ onComplete }) {
       document.body.style.overflow = "";
     };
   }, []);
+
+  if (skipped) return null;
 
   return (
     <AnimatePresence>

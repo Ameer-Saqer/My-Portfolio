@@ -1,52 +1,53 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { profile } from '../data/content';
 import { FiMenu, FiX } from 'react-icons/fi';
 import LogoMark from './LogoMark';
+import LanguageSwitch from './LanguageSwitch';
+import ScrollProgress from './ScrollProgress';
+import { Link } from '../router';
+import { useLang } from '../i18n/LanguageContext';
 
 const NAV_LINKS = [
-  { name: 'Work', href: '#work' },
-  { name: 'Stack', href: '#stack' },
-  { name: 'About', href: '#about' },
-  { name: 'Journey', href: '#journey' },
-  { name: 'Contact', href: '#contact' },
+  { key: 'home', href: '/#hero', sections: ['hero'] },
+  { key: 'work', href: '/#work', sections: ['work'] },
+  { key: 'services', href: '/#services', sections: ['services', 'process'] },
+  { key: 'about', href: '/#about', sections: ['about', 'stack', 'journey'] },
+  { key: 'contact', href: '/#contact', sections: ['contact'] },
 ];
 
-export default function Navbar() {
+const TRACKED = NAV_LINKS.flatMap((l) => l.sections.map((s) => [s, l.key]));
+
+export default function Navbar({ isHome = true }) {
+  const { t, isAr } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [activeSection, setActiveSection] = useState('work');
+  const [activeLink, setActiveLink] = useState(isHome ? 'home' : 'work');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    if (!isHome) setActiveLink('work');
+  }, [isHome]);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      // Scrolled styling threshold
-      if (currentScrollY > 80) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(currentScrollY > 80);
 
       // Hide on scroll down, show on scroll up
-      if (currentScrollY > lastScrollY && currentScrollY > 200) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
+      setHidden(currentScrollY > lastScrollY.current && currentScrollY > 200);
+      lastScrollY.current = currentScrollY;
 
-      setLastScrollY(currentScrollY);
+      if (!isHome) return;
 
       // Active section detection
-      const sections = ['work', 'stack', 'about', 'journey', 'contact'];
-      for (const section of sections) {
+      for (const [section, key] of TRACKED) {
         const el = document.getElementById(section);
         if (el) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= 250 && rect.bottom >= 250) {
-            setActiveSection(section);
+            setActiveLink(key);
             break;
           }
         }
@@ -55,101 +56,119 @@ export default function Navbar() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, [isHome]);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile menu is open; close on Escape
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!mobileMenuOpen) return undefined;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => e.key === 'Escape' && setMobileMenuOpen(false);
+    window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
     };
   }, [mobileMenuOpen]);
 
+  const homeLinkProps = {
+    to: '/#hero',
+    'aria-label': t('nav.home_aria'),
+  };
+
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-accent focus:text-[#0F1B2E] focus:font-mono focus:text-xs focus:font-bold"
+      >
+        Skip to content
+      </a>
+
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-transform duration-300 ease-in-out ${
-          hidden ? '-translate-y-full' : 'translate-y-0'
+        className={`fixed top-0 inset-x-0 z-40 transition-transform duration-300 ease-in-out ${
+          hidden && !mobileMenuOpen ? '-translate-y-full' : 'translate-y-0'
         } ${
           scrolled
             ? 'bg-bg/85 backdrop-blur-md border-b border-line py-3.5'
             : 'bg-transparent py-5 sm:py-6'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
-          {/* Left: Logo Mark */}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
+          {/* Start: Logo Mark */}
+          <Link
+            {...homeLinkProps}
             className="flex items-center group focus-ring rounded-lg min-h-[44px] min-w-[44px]"
-            aria-label="Ameer Saqer"
           >
             <LogoMark size={36} className="w-9 h-9" />
-          </a>
+          </Link>
 
-          {/* Center: Desktop Navigation Links (Clean, calm) */}
-          <nav className="hidden md:flex items-center gap-8">
+          {/* Center: Desktop Navigation Links */}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 lg:gap-8">
             {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.name.toLowerCase();
+              const isActive = activeLink === link.key;
               return (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className={`relative font-mono text-xs uppercase tracking-[0.2em] transition-colors py-1 focus-ring ${
+                <Link
+                  key={link.key}
+                  to={link.href}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`group relative font-mono text-xs uppercase tracking-[0.2em] transition-colors py-2 focus-ring ${
                     isActive ? 'text-accent font-bold' : 'text-muted hover:text-white'
-                  }`}
+                  } ${isAr ? 'text-sm' : ''}`}
                 >
-                  <span>{link.name}</span>
-                  {/* Underline in Accent Gold */}
+                  <span>{t(`nav.${link.key}`)}</span>
                   <span
-                    className={`absolute bottom-0 left-0 h-[2px] bg-accent transition-all duration-300 ease-out origin-left ${
-                      isActive ? 'w-full' : 'w-0 hover:w-full'
+                    className={`absolute bottom-0 start-0 h-[2px] bg-accent transition-all duration-300 ease-out ${
+                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
-                </a>
+                </Link>
               );
             })}
           </nav>
 
-          {/* Right: Available status + Let's Talk Secondary Button */}
-          <div className="hidden lg:flex items-center gap-6">
-            <div className="flex items-center gap-2 font-mono text-xs text-muted tracking-wider uppercase">
+          {/* End: status + language + CTA */}
+          <div className="hidden md:flex items-center gap-4 lg:gap-5">
+            <div className="hidden xl:flex items-center gap-2 font-mono text-xs text-muted tracking-wider uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              <span>{profile.status}</span>
+              <span>{t('status')}</span>
             </div>
 
-            <a
-              href={profile.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-full border border-accent text-xs font-mono uppercase tracking-widest text-white hover:bg-accent-soft transition-all duration-200 focus-ring"
+            <LanguageSwitch />
+
+            <Link
+              to="/#contact"
+              className="hidden lg:inline-flex px-4 py-2.5 min-h-[44px] items-center rounded-full border border-accent text-xs font-mono uppercase tracking-widest text-white hover:bg-accent hover:text-[#0F1B2E] transition-all duration-200 focus-ring whitespace-nowrap"
             >
-              Let's Talk ↗
-            </a>
+              {t('nav.startProject')}
+            </Link>
           </div>
 
-          {/* Mobile Hamburger Button (at least 44x44px touch target) */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-white w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg focus-ring text-2xl"
-            aria-label="Toggle Navigation Menu"
-          >
-            {mobileMenuOpen ? <FiX /> : <FiMenu />}
-          </button>
+          {/* Mobile: language + hamburger (≥44px touch targets) */}
+          <div className="md:hidden flex items-center gap-2">
+            <LanguageSwitch />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="text-white w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg focus-ring text-2xl"
+              aria-label={t('nav.openMenu')}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+            >
+              <FiMenu />
+            </button>
+          </div>
         </div>
+        <ScrollProgress />
       </header>
 
       {/* Mobile Fullscreen Menu Overlay (Navy Background) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('nav.openMenu')}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -158,44 +177,46 @@ export default function Navbar() {
           >
             {/* Top Bar inside Overlay: Logo & Close */}
             <div className="flex items-center justify-between pb-6 border-b border-line">
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+              <Link
+                {...homeLinkProps}
+                onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center min-h-[44px] min-w-[44px]"
-                aria-label="Ameer Saqer"
               >
                 <LogoMark size={36} className="w-9 h-9" />
-              </a>
+              </Link>
 
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-white text-2xl rounded-lg focus-ring"
-                aria-label="Close Menu"
+                aria-label={t('nav.closeMenu')}
+                autoFocus
               >
                 <FiX />
               </button>
             </div>
 
-            {/* Staggered Anton Navigation Links */}
-            <div className="flex flex-col gap-4 my-auto py-6">
+            {/* Staggered Display Navigation Links */}
+            <nav aria-label="Mobile" className="flex flex-col gap-4 my-auto py-6">
               {NAV_LINKS.map((link, idx) => (
-                <motion.a
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  initial={{ opacity: 0, x: -30 }}
+                <motion.div
+                  key={link.key}
+                  initial={{ opacity: 0, x: isAr ? 30 : -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.08 + idx * 0.06, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display text-4xl sm:text-5xl uppercase tracking-tight text-white hover:text-accent transition-colors min-h-[44px] flex items-center"
                 >
-                  {link.name}
-                </motion.a>
+                  <Link
+                    to={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-display text-4xl sm:text-5xl uppercase tracking-tight hover:text-accent transition-colors min-h-[44px] flex items-center ${
+                      activeLink === link.key ? 'text-accent' : 'text-white'
+                    }`}
+                  >
+                    {t(`nav.${link.key}`)}
+                  </Link>
+                </motion.div>
               ))}
-            </div>
+            </nav>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -203,23 +224,22 @@ export default function Navbar() {
               transition={{ delay: 0.45, duration: 0.45 }}
               className="flex flex-col gap-4 border-t border-line pt-6 mt-auto"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 font-mono text-xs text-muted">
                   <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                  <span>{profile.status}</span>
+                  <span>{t('status')}</span>
                 </div>
+                <LanguageSwitch size="lg" />
               </div>
 
               {/* Primary Mobile CTA: Gold background with Navy text (>= 44px) */}
-              <a
-                href={profile.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/#contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-center py-3.5 min-h-[44px] flex items-center justify-center bg-accent text-[#0F1B2E] font-mono text-xs font-bold uppercase tracking-widest rounded-full hover:bg-white transition-colors shadow-lg shadow-accent/20"
               >
-                Let's Talk ↗
-              </a>
+                {t('nav.startProject')}
+              </Link>
             </motion.div>
           </motion.div>
         )}
