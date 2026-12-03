@@ -196,7 +196,7 @@ export default function Hero({ readyToAnimate = true }) {
         <span className="font-script text-3xl sm:text-4xl text-white block mb-1">{t("hero.hello")}</span>
         <Wordmark className="text-[clamp(3.8rem,16vw,6.5rem)] leading-[0.88]" />
 
-        <p className="mt-4 mb-3 font-mono text-xs sm:text-sm tracking-[0.16em] text-accent uppercase font-bold">
+        <p className="mt-4 mb-3 font-mono text-[11px] rtl:text-xs tracking-[0.1em] text-accent/80 uppercase font-medium">
           {t("hero.label")}
         </p>
 
@@ -270,7 +270,7 @@ export default function Hero({ readyToAnimate = true }) {
             initial={{ y: 16, opacity: 0 }}
             animate={readyToAnimate ? { y: 0, opacity: 1 } : {}}
             transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
-            className="font-mono text-xs xl:text-sm tracking-[0.25em] text-accent uppercase font-bold mb-4"
+            className="font-mono text-[11px] rtl:text-xs tracking-[0.14em] text-accent/80 uppercase font-medium mb-4"
           >
             {t("hero.label")}
           </motion.p>
