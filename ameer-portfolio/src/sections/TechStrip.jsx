@@ -13,6 +13,7 @@ import {
   FigmaIcon,
 } from '../components/TechIcons';
 import { toolsList } from '../data/content';
+import { useLang } from '../i18n/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,6 +45,7 @@ const TECH_ITEMS = toolsList.map((name) => ({
 }));
 
 export default function TechStrip() {
+  const { t } = useLang();
   const containerRef = useRef(null);
   const marqueeRef = useRef(null);
 
@@ -118,6 +120,7 @@ export default function TechStrip() {
       id="stack"
       ref={containerRef}
       className="relative w-full py-5 sm:py-6 bg-bg overflow-hidden select-none"
+      aria-label={t('tools.title')}
     >
       {/* Top 1px gold line at 18% opacity with centered brighter gold segment */}
       <div
@@ -133,11 +136,11 @@ export default function TechStrip() {
       <div className="pointer-events-none absolute top-0 bottom-0 left-0 w-20 sm:w-36 z-10 bg-gradient-to-r from-bg to-transparent" />
       <div className="pointer-events-none absolute top-0 bottom-0 right-0 w-20 sm:w-36 z-10 bg-gradient-to-l from-bg to-transparent" />
 
-      <div className="flex items-center">
+      <div className="flex items-center" dir="ltr">
         {/* Left editorial label */}
         <div className="hidden lg:flex items-center gap-3 px-8 border-r border-[rgba(212,175,55,0.18)] flex-shrink-0 z-20 bg-bg">
           <span className="font-mono text-xs font-bold tracking-[0.25em] text-white uppercase whitespace-nowrap">
-            THE TOOLS BEHIND THE WORK.
+            {t('tools.title')}
           </span>
         </div>
 
@@ -152,7 +155,8 @@ export default function TechStrip() {
               return (
                 <div
                   key={idx}
-                  className="group flex items-center gap-3 px-4 py-2 transition-all duration-300 opacity-70 hover:opacity-100 cursor-pointer"
+                  aria-hidden={idx >= TECH_ITEMS.length ? 'true' : undefined}
+                  className="group flex items-center gap-3 px-4 py-2 transition-all duration-300 opacity-70 hover:opacity-100"
                 >
                   <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white transition-all duration-300 group-hover:scale-110 group-hover:text-accent" />
                   <span className="font-mono text-xs sm:text-sm font-semibold tracking-wider text-white uppercase group-hover:text-accent transition-colors">

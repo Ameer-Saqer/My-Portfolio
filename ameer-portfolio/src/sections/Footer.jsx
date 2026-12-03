@@ -3,24 +3,23 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profile } from '../data/content';
 import LogoMark from '../components/LogoMark';
-import {
-  FiGithub,
-  FiLinkedin,
-  FiFacebook,
-  FiInstagram,
-  FiArrowUp,
-} from 'react-icons/fi';
+import { Link } from '../router';
+import { useLang } from '../i18n/LanguageContext';
+import { FiGithub, FiLinkedin, FiFacebook, FiInstagram, FiArrowUp } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const NAV = ['work', 'services', 'about', 'contact'];
+
 export default function Footer() {
+  const { t, tr } = useLang();
   const footerRef = useRef(null);
   const bigWordRef = useRef(null);
 
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReduced) return;
+    if (isReduced) return undefined;
 
     const ctx = gsap.context(() => {
       if (bigWordRef.current) {
@@ -40,90 +39,117 @@ export default function Footer() {
     return () => ctx.revert();
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const socials = [
-    { name: 'WhatsApp', href: profile.socials.whatsapp, icon: FaWhatsapp },
     { name: 'LinkedIn', href: profile.socials.linkedin, icon: FiLinkedin },
+    { name: 'WhatsApp', href: profile.socials.whatsapp, icon: FaWhatsapp },
     { name: 'GitHub', href: profile.socials.github, icon: FiGithub },
     { name: 'Instagram', href: profile.socials.instagram, icon: FiInstagram },
     { name: 'Facebook', href: profile.socials.facebook, icon: FiFacebook },
   ];
 
   return (
-    <footer
-      ref={footerRef}
-      className="relative bg-bg-deep text-white pt-20 pb-10 px-5 sm:px-8 lg:px-14 border-t border-line overflow-hidden select-none"
-    >
-      <div className="max-w-7xl mx-auto flex flex-col justify-between relative z-10">
-        {/* Main Footer Row */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-16">
-          {/* Left: Brand, Tagline & Copyright */}
-          <div className="flex flex-col items-center md:items-start gap-2">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTop();
-              }}
-              className="flex items-center group focus-ring rounded-lg mb-1"
-              aria-label="Ameer Saqer"
-            >
+    <footer ref={footerRef} className="relative bg-bg-deep text-white pt-20 pb-10 px-5 sm:px-8 lg:px-14 overflow-hidden">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-line">
+          {/* Brand + description */}
+          <div className="md:col-span-5 flex flex-col items-start gap-4">
+            <Link to="/#hero" className="flex items-center gap-3 group focus-ring rounded-lg" aria-label={t('nav.home_aria')}>
               <LogoMark size={36} className="w-9 h-9" />
-            </a>
-            {/* Tagline */}
-            <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-muted">
-              <span>Crafting Digital</span>
-              <span className="text-accent font-semibold">Experiences</span>
-            </div>
-            <p className="font-mono text-xs text-muted tracking-wider">
-              © 2026 {profile.name} — All rights reserved.
-            </p>
+              <span className="font-display text-2xl tracking-tight text-white" dir="ltr">
+                {profile.brand}
+                <span className="text-accent">.</span>
+              </span>
+            </Link>
+            <p className="font-sans text-sm text-muted leading-relaxed max-w-sm">{t('footer.description')}</p>
+            <p className="font-mono text-xs text-accent tracking-[0.2em] uppercase">{tr(profile.title)}</p>
           </div>
 
-          {/* Center: Social Icons */}
-          <div className="flex items-center gap-3">
-            {socials.map((s) => {
-              const Icon = s.icon;
-              return (
+          {/* Navigation */}
+          <nav aria-label={t('footer.navigate')} className="md:col-span-3">
+            <h2 className="font-mono text-[11px] tracking-[0.22em] text-muted uppercase mb-4">{t('footer.navigate')}</h2>
+            <ul className="flex flex-col gap-1">
+              {NAV.map((key) => (
+                <li key={key}>
+                  <Link
+                    to={`/#${key}`}
+                    className="inline-flex min-h-[40px] items-center font-sans text-sm text-white hover:text-accent transition-colors focus-ring rounded-sm"
+                  >
+                    {t(`nav.${key}`)}
+                  </Link>
+                </li>
+              ))}
+              <li>
                 <a
-                  key={s.name}
-                  href={s.href}
+                  href={profile.cv}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={s.name}
-                  className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-full border border-line flex items-center justify-center text-white/80 hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring shadow-sm"
+                  className="inline-flex min-h-[40px] items-center font-sans text-sm text-white hover:text-accent transition-colors focus-ring rounded-sm"
                 >
-                  <Icon className="text-base" />
+                  {t('footer.cv')}
                 </a>
-              );
-            })}
-          </div>
+              </li>
+            </ul>
+          </nav>
 
-          {/* Right: Back to top */}
+          {/* Connect */}
+          <div className="md:col-span-4">
+            <h2 className="font-mono text-[11px] tracking-[0.22em] text-muted uppercase mb-4">{t('footer.connect')}</h2>
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex min-h-[40px] items-center font-sans text-sm text-white hover:text-accent transition-colors focus-ring rounded-sm mb-4"
+              dir="ltr"
+            >
+              {profile.email}
+            </a>
+            <ul className="flex flex-wrap items-center gap-3">
+              {socials.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <li key={s.name}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.name}
+                      className="w-11 h-11 rounded-full border border-line flex items-center justify-center text-white/80 hover:text-[#0F1B2E] hover:bg-accent hover:border-accent transition-all duration-300 focus-ring"
+                    >
+                      <Icon className="text-base" aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom row */}
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-6">
+          <p className="font-mono text-xs text-muted tracking-wider">
+            © {new Date().getFullYear()} {tr(profile.name)} — {t('footer.rights')}
+          </p>
           <button
+            type="button"
             onClick={scrollToTop}
-            className="min-h-[44px] flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors group focus-ring px-3 py-2"
+            className="min-h-[44px] flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors group focus-ring px-3 py-2 rounded-full"
           >
-            <span>BACK TO TOP</span>
-            <div className="w-7 h-7 rounded-full border border-line group-hover:border-accent group-hover:bg-accent-soft flex items-center justify-center transition-colors">
-              <FiArrowUp className="text-xs transform group-hover:-translate-y-0.5 transition-transform text-white group-hover:text-accent" />
-            </div>
+            <span>{t('footer.backToTop')}</span>
+            <span className="w-7 h-7 rounded-full border border-line group-hover:border-accent group-hover:bg-accent-soft flex items-center justify-center transition-colors">
+              <FiArrowUp aria-hidden="true" className="text-xs transform group-hover:-translate-y-0.5 transition-transform text-white group-hover:text-accent" />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Huge Faded Background Word AMEER cropped at bottom edge */}
+      {/* Huge faded AMEER wordmark cropped at the bottom edge */}
       <div
         ref={bigWordRef}
         aria-hidden="true"
-        className="pointer-events-none relative w-full overflow-hidden text-center -mb-8 sm:-mb-14 text-accent opacity-[0.06] will-change-transform"
+        dir="ltr"
+        className="pointer-events-none relative w-full overflow-hidden text-center mt-10 -mb-8 sm:-mb-14 opacity-[0.06] will-change-transform select-none"
       >
-        <span className="font-display text-[26vw] leading-[0.7] uppercase tracking-tighter text-white inline-block">
-          {profile.brand}
-        </span>
+        <span className="font-display text-[26vw] leading-[0.7] uppercase tracking-tighter text-white inline-block">{profile.brand}</span>
       </div>
     </footer>
   );

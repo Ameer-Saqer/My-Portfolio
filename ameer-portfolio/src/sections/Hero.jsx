@@ -5,57 +5,102 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profile, stats } from "../data/content";
 import { useCountUp } from "../hooks/useCountUp";
 import { useMagnetic } from "../hooks/useMagnetic";
-import { HiArrowNarrowRight, HiArrowDown } from "react-icons/hi";
+import { useLang } from "../i18n/LanguageContext";
+import { HiArrowNarrowRight } from "react-icons/hi";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const EASE = [0.16, 1, 0.3, 1];
 
 function StatItem({ value, suffix, label, startCount }) {
   const count = useCountUp(value, 1.4, startCount);
 
   return (
     <div className="py-4 border-b border-line last:border-b-0 flex flex-col items-end">
-      <div className="flex items-baseline gap-1 font-display text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight">
+      <div className="flex items-baseline gap-1 font-display text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight" dir="ltr">
         <span>
           {count}
           {suffix}
         </span>
         <span className="w-1.5 h-1.5 rounded-full bg-accent" />
       </div>
-      <span className="font-mono text-xs tracking-[0.2em] text-dim uppercase text-right mt-1">
+      <span className="font-mono text-xs tracking-[0.2em] text-muted uppercase text-end mt-1">
         {label}
       </span>
     </div>
   );
 }
 
+function PortraitImg({ className, alt }) {
+  return (
+    <img
+      src="/images/ameer-cutout.webp"
+      alt={alt}
+      width="408"
+      height="612"
+      decoding="async"
+      loading="eager"
+      fetchpriority="high"
+      className={className}
+      style={{
+        maskImage: "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
+        WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
+      }}
+    />
+  );
+}
+
+/** The AMEER wordmark — always Latin, always LTR. */
+function Wordmark({ animate, readyToAnimate, className }) {
+  const letters = profile.brand.split("");
+  return (
+    <p
+      dir="ltr"
+      aria-hidden="true"
+      className={`font-display uppercase text-white tracking-tight flex items-baseline ${className}`}
+    >
+      {letters.map((l, i) =>
+        animate ? (
+          <motion.span
+            key={i}
+            initial={{ y: "110%" }}
+            animate={readyToAnimate ? { y: "0%" } : {}}
+            transition={{ duration: 0.9, delay: 0.55 + i * 0.05, ease: EASE }}
+            className="inline-block"
+          >
+            {l}
+          </motion.span>
+        ) : (
+          <span key={i}>{l}</span>
+        ),
+      )}
+      <span className="inline-block text-accent ml-1">.</span>
+    </p>
+  );
+}
+
 export default function Hero({ readyToAnimate = true }) {
+  const { t, tr, isAr } = useLang();
   const heroRef = useRef(null);
-  const giantWordRef = useRef(null);
   const portraitRef = useRef(null);
   const textColRef = useRef(null);
   const statsColRef = useRef(null);
 
   const [statsTriggered, setStatsTriggered] = useState(false);
-  const magneticWorkBtn = useMagnetic(0.35, 70);
-  const magneticCvBtn = useMagnetic(0.35, 70);
+  const magneticPrimary = useMagnetic(0.35, 70);
 
   useEffect(() => {
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isReduced) {
       setStatsTriggered(true);
       return;
     }
 
-    const timer = setTimeout(() => {
-      setStatsTriggered(true);
-    }, 1200);
+    const timer = setTimeout(() => setStatsTriggered(true), 1200);
 
     const ctx = gsap.context(() => {
       // Desktop only scroll-scrubbed hero parallax
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop) return;
+      if (window.innerWidth < 1024) return;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -66,15 +111,8 @@ export default function Hero({ readyToAnimate = true }) {
         },
       });
 
-      if (giantWordRef.current) {
-        tl.to(giantWordRef.current, { yPercent: 18, ease: "none" }, 0);
-      }
       if (portraitRef.current) {
-        tl.to(
-          portraitRef.current,
-          { yPercent: -12, scale: 1.05, ease: "none" },
-          0,
-        );
+        tl.to(portraitRef.current, { yPercent: -12, scale: 1.05, ease: "none" }, 0);
       }
       if (textColRef.current) {
         tl.to(textColRef.current, { y: -120, opacity: 0, ease: "none" }, 0);
@@ -86,26 +124,15 @@ export default function Hero({ readyToAnimate = true }) {
       // Desktop mouse-move parallax on portrait only (max 8px)
       const isTouch = window.matchMedia("(pointer: coarse)").matches;
       if (!isTouch && portraitRef.current) {
-        const xPortTo = gsap.quickTo(portraitRef.current, "x", {
-          duration: 0.8,
-          ease: "power2.out",
-        });
-        const yPortTo = gsap.quickTo(portraitRef.current, "y", {
-          duration: 0.8,
-          ease: "power2.out",
-        });
+        const xPortTo = gsap.quickTo(portraitRef.current, "x", { duration: 0.8, ease: "power2.out" });
+        const yPortTo = gsap.quickTo(portraitRef.current, "y", { duration: 0.8, ease: "power2.out" });
 
         const handleMouseMove = (e) => {
-          const xPercent = (e.clientX / window.innerWidth - 0.5) * 2;
-          const yPercent = (e.clientY / window.innerHeight - 0.5) * 2;
-
-          xPortTo(xPercent * 8);
-          yPortTo(yPercent * 8);
+          xPortTo(((e.clientX / window.innerWidth) - 0.5) * 16);
+          yPortTo(((e.clientY / window.innerHeight) - 0.5) * 16);
         };
 
-        window.addEventListener("mousemove", handleMouseMove, {
-          passive: true,
-        });
+        window.addEventListener("mousemove", handleMouseMove, { passive: true });
         return () => window.removeEventListener("mousemove", handleMouseMove);
       }
     }, heroRef);
@@ -116,291 +143,195 @@ export default function Hero({ readyToAnimate = true }) {
     };
   }, []);
 
-  const giantWord = "PORTFOLIO";
-  const nameLetters = profile.brand.split("");
+  const arrow = <HiArrowNarrowRight aria-hidden="true" className="text-base flip-rtl transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />;
+  const headlineClass = isAr
+    ? "font-display text-white leading-[1.35]"
+    : "font-display uppercase text-white leading-[1.02] tracking-tight";
 
   return (
     <section
       ref={heroRef}
       id="hero"
-      className="relative min-h-screen w-full bg-bg overflow-hidden flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-14 select-none"
+      aria-label={t("hero.nameAria")}
+      className="relative min-h-screen w-full bg-bg overflow-hidden flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-12 px-5 sm:px-8 lg:px-14"
     >
-      {/* 1. Soft Gold Radial Glow */}
+      {/* 1. Soft Gold Radial Glow (mirrors in RTL) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 opacity-80"
         style={{
-          background:
-            "radial-gradient(60% 60% at 68% 52%, rgba(212, 175, 55, 0.16), transparent 70%)",
+          background: `radial-gradient(60% 60% at ${isAr ? "32%" : "68%"} 52%, rgba(212, 175, 55, 0.16), transparent 70%)`,
         }}
       />
 
-      {/* 2. Desktop Only Portrait Cut-Out (Absolute on right behind text) */}
+      {/* 2. Desktop Portrait Cut-Out (behind text, between columns) */}
       <div
         ref={portraitRef}
-        className="hidden lg:flex pointer-events-none absolute bottom-0 lg:right-[30%] z-10 lg:w-[32vw] max-w-[440px] items-end justify-center will-change-transform"
+        className="hidden lg:flex pointer-events-none absolute bottom-0 end-[30%] z-10 w-[32vw] max-w-[440px] items-end justify-center will-change-transform"
       >
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={readyToAnimate ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
           className="relative w-full origin-bottom"
           style={{
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+            maskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
           }}
         >
-          <img
-            src="/images/ameer-cutout.webp"
-            alt="Ameer Saqer Portrait"
-            width="408"
-            height="612"
-            decoding="async"
-            loading="eager"
-            fetchpriority="high"
-            className="w-full h-auto object-contain contrast-[1.08] brightness-[0.98] max-h-[580px] sm:max-h-[640px]"
-            style={{
-              maskImage:
-                "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
-            }}
+          <PortraitImg
+            alt={t("hero.portraitAlt")}
+            className="w-full h-auto object-contain contrast-[1.08] brightness-[0.98] max-h-[580px] xl:max-h-[640px]"
           />
         </motion.div>
       </div>
 
-      {/* 3. Mobile Flow: Strict Vertical Stack (No overlap, 100% readable) */}
-      <div className="lg:hidden relative z-20 flex flex-col items-start w-full max-w-lg mx-auto pt-2 pb-6">
-        {/* Step 1: Small Tag */}
+      {/* 3. Mobile / Tablet Flow: vertical stack */}
+      <div className="lg:hidden relative z-20 flex flex-col items-start w-full max-w-xl mx-auto pt-2 pb-6">
         <div className="flex items-center gap-2 font-mono text-xs text-muted uppercase tracking-widest mb-3">
           <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
-          <span>{profile.status}</span>
+          <span>{t("status")}</span>
         </div>
 
-        {/* Step 2 & 3: "Hello, I'm" + Name */}
-        <div className="relative mb-2">
-          <span className="font-script text-3xl sm:text-4xl text-white select-none pointer-events-none block mb-1">
-            Hello, I'm
-          </span>
-          <h1 className="font-display text-[clamp(3.8rem,16vw,6.5rem)] leading-[0.88] uppercase text-white tracking-tight flex items-baseline">
-            <span>AMEER</span>
-            <span className="text-accent ml-1">.</span>
-          </h1>
-        </div>
+        <span className="font-script text-3xl sm:text-4xl text-white block mb-1">{t("hero.hello")}</span>
+        <Wordmark className="text-[clamp(3.8rem,16vw,6.5rem)] leading-[0.88]" />
 
-        {/* Step 4: Role Label with clear spacing and responsive wrapping */}
-        <div className="mt-2 mb-4 font-mono text-xs sm:text-sm tracking-[0.16em] text-accent uppercase font-bold leading-normal break-words">
-          UI/UX &amp; FRONT-END DEVELOPER
-        </div>
-
-        {/* Step 5: Short Paragraph */}
-        <p className="font-sans text-sm text-muted leading-relaxed mb-6">
-          {profile.bio}
+        <p className="mt-4 mb-3 font-mono text-xs sm:text-sm tracking-[0.16em] text-accent uppercase font-bold">
+          {t("hero.label")}
         </p>
 
-        {/* Step 6: Buttons (View my work + CV) with at least 44px touch targets */}
-        <div className="flex items-center gap-4 mb-6">
+        <h1 className={`${headlineClass} text-[clamp(1.7rem,7vw,2.6rem)] mb-4`}>{t("hero.headline")}</h1>
+
+        <p className="font-sans text-sm sm:text-base text-muted leading-relaxed mb-6">{t("hero.description")}</p>
+
+        <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-center gap-3 w-full mb-6">
+          <a
+            href="#contact"
+            className="group min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold rounded-full hover:bg-white transition-colors shadow-lg shadow-accent/20 focus-ring"
+          >
+            <span>{t("hero.ctaPrimary")}</span>
+            {arrow}
+          </a>
           <a
             href="#work"
-            className="min-h-[44px] inline-flex items-center gap-2.5 px-6 py-3 bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold rounded-full hover:bg-white transition-colors shadow-lg shadow-accent/20"
+            className="min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-full border border-accent/70 text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-accent-soft transition-colors focus-ring"
           >
-            <span>View my work</span>
-            <HiArrowNarrowRight className="text-base text-[#0F1B2E]" />
-          </a>
-
-          <a
-            href={profile.cv}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] min-w-[44px] w-12 h-12 flex items-center justify-center rounded-full border border-accent bg-transparent hover:bg-accent-soft text-white transition-colors"
-            aria-label="Download CV PDF"
-          >
-            <HiArrowDown className="text-base text-accent" />
+            {t("hero.ctaSecondary")}
           </a>
         </div>
 
-        {/* Step 7: Portrait Below (Full width, fades into background at bottom edge) */}
         <div className="w-full max-w-[320px] mx-auto my-4 flex justify-center overflow-hidden">
-          <img
-            src="/images/ameer-cutout.webp"
-            alt="Ameer Saqer Portrait"
-            width="408"
-            height="612"
-            decoding="async"
-            loading="eager"
-            fetchpriority="high"
-            className="w-full h-auto object-contain filter contrast-[1.08] brightness-[0.98] max-h-[380px]"
-            style={{
-              maskImage:
-                "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to top, transparent 0%, black 25%, black 100%)",
-            }}
+          <PortraitImg
+            alt={t("hero.portraitAlt")}
+            className="w-full h-auto object-contain contrast-[1.08] brightness-[0.98] max-h-[380px]"
           />
         </div>
 
-        {/* Step 8: Three Stats as a 3-column row under the portrait */}
         <div className="grid grid-cols-3 gap-2 w-full pt-6 pb-2 border-t border-b border-line text-center">
           {stats.map((st) => (
-            <div key={st.label} className="flex flex-col items-center">
-              <div className="flex items-baseline gap-0.5 font-display text-2xl sm:text-3xl text-white tracking-tight">
+            <div key={st.value + st.suffix} className="flex flex-col items-center">
+              <div className="flex items-baseline gap-0.5 font-display text-2xl sm:text-3xl text-white tracking-tight" dir="ltr">
                 <span>
                   {st.value}
                   {st.suffix}
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
               </div>
-              <span className="font-mono text-xs tracking-wider text-muted uppercase mt-1">
-                {st.label}
-              </span>
+              <span className="font-mono text-xs tracking-wider text-muted uppercase mt-1">{tr(st.label)}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 4. Desktop Main Columns (Unchanged) */}
+      {/* 4. Desktop Main Columns */}
       <div className="hidden lg:grid relative z-20 flex-1 grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full">
-        {/* Left Column */}
-        <div
-          ref={textColRef}
-          className="lg:col-span-7 flex flex-col items-start justify-center"
-        >
-          {/* Script + Name Container */}
-          <div className="relative mb-3">
+        <div ref={textColRef} className="col-span-7 flex flex-col items-start justify-center">
+          {/* Script + Wordmark */}
+          <div className="relative mb-2">
             <motion.span
-              initial={{ opacity: 0, scale: 0.9, rotate: -8 }}
-              animate={
-                readyToAnimate ? { opacity: 1, scale: 1, rotate: -4 } : {}
-              }
-              transition={{
-                duration: 0.8,
-                delay: 0.5,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="absolute -top-7 sm:-top-9 left-2 font-script text-3xl sm:text-4xl lg:text-5xl text-white select-none pointer-events-none drop-shadow-md z-30"
+              initial={{ opacity: 0, scale: 0.9, rotate: isAr ? 0 : -8 }}
+              animate={readyToAnimate ? { opacity: 1, scale: 1, rotate: isAr ? 0 : -4 } : {}}
+              transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
+              className="absolute -top-9 start-2 font-script text-4xl xl:text-5xl text-white select-none pointer-events-none drop-shadow-md z-30"
             >
-              Hello, I'm
+              {t("hero.hello")}
             </motion.span>
 
             <div className="overflow-hidden">
-              <h1 className="font-display text-[clamp(4.2rem,11.5vw,10.5rem)] leading-[0.88] uppercase text-white tracking-tight flex items-baseline mt-8">
-                {nameLetters.map((l, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{ y: "110%" }}
-                    animate={readyToAnimate ? { y: "0%" } : {}}
-                    transition={{
-                      duration: 0.9,
-                      delay: 0.55 + i * 0.05,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className="inline-block"
-                  >
-                    {l}
-                  </motion.span>
-                ))}
-                <span className="inline-block text-accent ml-1">.</span>
-              </h1>
+              <Wordmark
+                animate
+                readyToAnimate={readyToAnimate}
+                className="text-[clamp(4.2rem,10vw,9.25rem)] leading-[0.88] mt-8"
+              />
             </div>
           </div>
 
-          <div className="overflow-hidden mb-4">
-            <motion.div
-              initial={{ y: "100%", opacity: 0 }}
-              animate={readyToAnimate ? { y: "0%", opacity: 1 } : {}}
-              transition={{
-                duration: 0.8,
-                delay: 0.85,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="font-mono text-xs sm:text-sm tracking-[0.25em] text-accent uppercase font-bold"
-            >
-              UI/UX &amp; FRONT-END DEVELOPER
-            </motion.div>
-          </div>
+          <motion.p
+            initial={{ y: 16, opacity: 0 }}
+            animate={readyToAnimate ? { y: 0, opacity: 1 } : {}}
+            transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
+            className="font-mono text-xs xl:text-sm tracking-[0.25em] text-accent uppercase font-bold mb-4"
+          >
+            {t("hero.label")}
+          </motion.p>
 
-          <div className="overflow-hidden mb-8 max-w-[430px]">
-            <motion.p
-              initial={{ y: "100%", opacity: 0 }}
-              animate={readyToAnimate ? { y: "0%", opacity: 1 } : {}}
-              transition={{
-                duration: 0.8,
-                delay: 0.95,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="font-sans text-sm sm:text-base text-muted leading-relaxed"
-            >
-              {profile.bio}
-            </motion.p>
-          </div>
+          <motion.h1
+            initial={{ y: 24, opacity: 0 }}
+            animate={readyToAnimate ? { y: 0, opacity: 1 } : {}}
+            transition={{ duration: 0.9, delay: 0.92, ease: EASE }}
+            className={`${headlineClass} text-[clamp(1.9rem,2.7vw,2.7rem)] max-w-[500px] mb-4`}
+          >
+            {t("hero.headline")}
+          </motion.h1>
+
+          <motion.p
+            initial={{ y: 16, opacity: 0 }}
+            animate={readyToAnimate ? { y: 0, opacity: 1 } : {}}
+            transition={{ duration: 0.8, delay: 1.0, ease: EASE }}
+            className="font-sans text-sm xl:text-base text-muted leading-relaxed max-w-[440px] mb-8"
+          >
+            {t("hero.description")}
+          </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={readyToAnimate ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-6 sm:gap-8"
+            transition={{ duration: 0.8, delay: 1.1, ease: EASE }}
+            className="flex flex-wrap items-center gap-4"
           >
-            <div ref={magneticWorkBtn}>
+            <div ref={magneticPrimary}>
               <a
-                href="#work"
-                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold rounded-full overflow-hidden transition-all duration-300 hover:bg-white border border-accent hover:border-white focus-ring shadow-lg shadow-accent/25 min-h-[44px]"
+                href="#contact"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-accent text-[#0F1B2E] font-mono text-xs uppercase tracking-widest font-bold rounded-full overflow-hidden transition-all duration-300 hover:bg-white border border-accent hover:border-white focus-ring shadow-lg shadow-accent/25 min-h-[48px]"
               >
-                <span className="text-[#0F1B2E] transition-colors duration-300">
-                  View my work
-                </span>
-                <HiArrowNarrowRight className="text-base text-[#0F1B2E] transition-transform duration-300 group-hover:translate-x-1" />
+                <span>{t("hero.ctaPrimary")}</span>
+                {arrow}
               </a>
             </div>
 
-            <div ref={magneticCvBtn}>
-              <a
-                href={profile.cv}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center rounded-full border border-accent bg-transparent hover:bg-accent-soft transition-all duration-300 focus-ring min-h-[44px] min-w-[44px]"
-                aria-label="Download CV PDF"
-              >
-                <svg
-                  className="absolute inset-0 w-full h-full origin-center transition-transform duration-700 ease-out group-hover:rotate-45"
-                  viewBox="0 0 100 100"
-                >
-                  <path
-                    id="cvTextCircle"
-                    d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                    fill="none"
-                  />
-                  <text className="font-mono text-xs uppercase tracking-[0.19em] fill-white/80 group-hover:fill-accent transition-colors">
-                    <textPath href="#cvTextCircle" startOffset="0%">
-                      DOWNLOAD CV · PDF · AMEER ·
-                    </textPath>
-                  </text>
-                </svg>
-
-                <HiArrowDown className="text-sm sm:text-base text-white group-hover:text-accent group-hover:translate-y-0.5 transition-all" />
-              </a>
-            </div>
+            <a
+              href="#work"
+              className="inline-flex items-center px-7 py-4 min-h-[48px] rounded-full border border-accent/60 text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-accent-soft hover:border-accent transition-all duration-300 focus-ring"
+            >
+              {t("hero.ctaSecondary")}
+            </a>
           </motion.div>
         </div>
 
-        {/* Right Column: Stats (Desktop) */}
-        <div
-          ref={statsColRef}
-          className="lg:col-span-5 flex flex-col items-end justify-center"
-        >
+        {/* Right Column: Stats */}
+        <div ref={statsColRef} className="col-span-5 flex flex-col items-end justify-center">
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: isAr ? -50 : 50 }}
             animate={readyToAnimate ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.9, delay: 1.15, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.9, delay: 1.15, ease: EASE }}
             className="w-full max-w-[280px]"
           >
             {stats.map((st) => (
               <StatItem
-                key={st.label}
+                key={st.value + st.suffix}
                 value={st.value}
                 suffix={st.suffix}
-                label={st.label}
+                label={tr(st.label)}
                 startCount={statsTriggered}
               />
             ))}
@@ -412,11 +343,10 @@ export default function Hero({ readyToAnimate = true }) {
       <div className="relative z-20 flex items-center justify-between pt-6 border-t border-line/60">
         <div className="flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-muted uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-          <span>UI/UX × FRONT-END</span>
+          <span>{t("hero.bottom")}</span>
         </div>
-
-        <div className="font-mono text-xs tracking-widest text-dim uppercase">
-          [ 2026 ]
+        <div className="font-mono text-xs tracking-widest text-dim uppercase" dir="ltr">
+          [ {new Date().getFullYear()} ]
         </div>
       </div>
     </section>

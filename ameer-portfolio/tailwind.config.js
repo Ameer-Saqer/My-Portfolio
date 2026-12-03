@@ -7,6 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Premium Dark (navy) — primary brand surfaces
         bg: '#0F1B2E',
         'bg-deep': '#0A1322',
         surface: '#14233B',
@@ -17,10 +18,19 @@ export default {
         'line-dim': 'rgba(212, 175, 55, 0.08)',
         'line-bright': 'rgba(212, 175, 55, 0.35)',
         text: '#FFFFFF',
-        muted: '#A9B4C6',
-        dim: '#6E7D96',
-        accent: '#D4AF37',
+        muted: '#AEB8C9', // Soft Silver — secondary text on navy
+        dim: '#8391A8', // Tertiary text on navy (≥4.5:1 on #0F1B2E)
+        accent: '#D4AF37', // Signature Gold
         'accent-soft': 'rgba(212, 175, 55, 0.15)',
+        teal: '#39C6C8', // AI-related content only
+
+        // Premium Silver — light sections
+        silver: '#E9EDF2',
+        'silver-card': '#F6F8FA',
+        ink: '#0F1B2E', // Navy text on silver
+        'ink-muted': '#4A5870', // Secondary text on silver (6:1)
+        'gold-ink': '#7A5E0B', // Gold for small text on silver (5.2:1)
+        'line-ink': 'rgba(15, 27, 46, 0.12)',
       },
       fontFamily: {
         display: ['Anton', 'sans-serif'],
@@ -28,6 +38,7 @@ export default {
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
         script: ['Caveat', 'cursive'],
+        arabic: ['Cairo', 'sans-serif'],
       },
       keyframes: {
         'pulse-subtle': {
