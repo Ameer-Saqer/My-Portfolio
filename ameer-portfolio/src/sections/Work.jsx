@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import SectionLabel from '../components/SectionLabel';
 import KindBadge from '../components/KindBadge';
@@ -7,7 +7,7 @@ import { Link, navigate } from '../router';
 import { useLang } from '../i18n/LanguageContext';
 import { featuredProjects, otherProjects, getLiveUrl, getRepoUrl } from '../data/content';
 import { FiArrowUpRight, FiGithub, FiExternalLink } from 'react-icons/fi';
-import { HiArrowNarrowRight } from 'react-icons/hi';
+import { HiArrowNarrowLeft, HiArrowNarrowRight } from 'react-icons/hi';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -308,13 +308,56 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
   );
 }
 
+/* Outline-circle arrow. aria-disabled (not disabled) keeps keyboard focus at the ends. */
+function SliderButton({ label, enabled, onClick, icon: Icon }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={!enabled}
+      onClick={enabled ? onClick : undefined}
+      className={`w-11 h-11 rounded-full border border-ink/25 flex items-center justify-center text-ink transition-all duration-300 focus-ring-light ${
+        enabled ? 'hover:bg-accent hover:border-accent' : 'opacity-35'
+      }`}
+    >
+      <Icon aria-hidden="true" className="text-lg flip-rtl" />
+    </button>
+  );
+}
+
 export default function Work() {
-  const { t } = useLang();
+  const { t, isAr } = useLang();
   const [hoveredCardId, setHoveredCardId] = useState(null);
 
   const sliderRef = useRef(null);
   const drag = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
   const [isDragging, setIsDragging] = useState(false);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  // scrollLeft runs negative in RTL, so compare absolute distances
+  const updateEdges = useCallback(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const pos = Math.abs(el.scrollLeft);
+    setCanPrev(pos > 4);
+    setCanNext(pos + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(sliderRef.current);
+    return () => observer.disconnect();
+  }, [updateEdges, isAr]);
+
+  // Move by one card; dir is 1 for next, -1 for previous in reading order
+  const slide = (dir) => {
+    const el = sliderRef.current;
+    if (!el?.firstElementChild) return;
+    const step = el.firstElementChild.offsetWidth + parseFloat(getComputedStyle(el).columnGap);
+    el.scrollBy({ left: step * dir * (isAr ? -1 : 1) });
+  };
 
   // Mouse drag-to-scroll (touch devices use native horizontal scrolling)
   const handleMouseDown = (e) => {
@@ -382,19 +425,32 @@ export default function Work() {
         </div>
 
         {/* More projects heading */}
-        <h3 className="mt-20 mb-6 font-mono text-xs tracking-[0.25em] text-gold-ink uppercase font-bold">{t('work.more')}</h3>
+        <div className="mt-20 mb-6 flex items-center justify-between gap-6">
+          <h3 id="more-projects" className="font-mono text-xs tracking-[0.25em] text-gold-ink uppercase font-bold">{t('work.more')}</h3>
+          {(canPrev || canNext) && (
+            <div className="hidden lg:flex items-center gap-3">
+              <span className="me-2 font-mono text-xs tracking-widest text-ink-muted uppercase">{t('work.dragHint')}</span>
+              <SliderButton label={t('work.prev')} enabled={canPrev} onClick={() => slide(-1)} icon={HiArrowNarrowLeft} />
+              <SliderButton label={t('work.next')} enabled={canNext} onClick={() => slide(1)} icon={HiArrowNarrowRight} />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Horizontal Drag & Touch Slider */}
       <div className="w-full relative">
         <div
           ref={sliderRef}
+          role="region"
+          aria-labelledby="more-projects"
+          tabIndex={canPrev || canNext ? 0 : undefined}
+          onScroll={updateEdges}
           onMouseDown={handleMouseDown}
           onMouseLeave={endDrag}
           onMouseUp={endDrag}
           onMouseMove={handleMouseMove}
           onClickCapture={handleClickCapture}
-          className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar px-5 sm:px-8 lg:px-14 cursor-grab active:cursor-grabbing pb-8 pt-2 touch-pan-x touch-pan-y overscroll-x-contain"
+          className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar px-5 sm:px-8 lg:px-14 cursor-grab active:cursor-grabbing pb-8 pt-2 touch-pan-x touch-pan-y overscroll-x-contain focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
           style={{ scrollBehavior: isDragging ? 'auto' : 'smooth' }}
         >
           {otherProjects.map((project) => (
@@ -408,12 +464,13 @@ export default function Work() {
           ))}
         </div>
 
-        {otherProjects.length > 2 && (
-          <div className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 hidden lg:flex 2xl:hidden items-center gap-2 font-mono text-xs tracking-widest text-ink-muted uppercase bg-white/90 px-3 py-1.5 rounded-full border border-line-ink">
-            <span>{t('work.dragHint')}</span>
-            <span className="text-gold-ink flip-rtl inline-block">→</span>
-          </div>
-        )}
+        {/* Touch layouts: fade hinting at more cards, gone once the end is reached */}
+        <div
+          aria-hidden="true"
+          className={`lg:hidden pointer-events-none absolute inset-y-0 end-0 w-14 bg-gradient-to-l rtl:bg-gradient-to-r from-silver to-transparent transition-opacity duration-300 ${
+            canNext ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       </div>
     </section>
   );
