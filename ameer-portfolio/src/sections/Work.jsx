@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import SectionLabel from '../components/SectionLabel';
 import KindBadge from '../components/KindBadge';
 import Reveal from '../components/Reveal';
-import { Link } from '../router';
+import { Link, navigate } from '../router';
 import { useLang } from '../i18n/LanguageContext';
 import { featuredProjects, otherProjects, getLiveUrl, getRepoUrl } from '../data/content';
 import { FiArrowUpRight, FiGithub, FiExternalLink } from 'react-icons/fi';
@@ -62,7 +62,7 @@ function FeaturedCard({ project, index }) {
         <div className="flex flex-wrap items-center gap-2">
           <KindBadge kind={project.kind} tone="light" />
           <span className="font-mono text-xs tracking-[0.14em] text-ink-muted uppercase">
-            {tr(project.category)} · {project.year}
+            {[tr(project.category), project.year].filter(Boolean).join(' · ')}
           </span>
         </div>
 
@@ -132,6 +132,7 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
   const live = getLiveUrl(project);
   const repo = getRepoUrl(project);
   const primaryUrl = live || repo;
+  const caseUrl = project.caseStudy ? `/work/${project.slug}` : '';
   const isScrolling = (isHovered || isTapped) && project.isTall;
 
   // Calculate vertical travel for tall screenshots
@@ -174,8 +175,9 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
       transition={{ duration: 0.5, ease: EASE }}
       onClick={(e) => {
         // Whole card opens the project (links inside handle themselves)
-        if (e.target.closest('a') || !primaryUrl) return;
-        window.open(primaryUrl, '_blank', 'noopener,noreferrer');
+        if (e.target.closest('a')) return;
+        if (caseUrl) navigate(caseUrl);
+        else if (primaryUrl) window.open(primaryUrl, '_blank', 'noopener,noreferrer');
       }}
       onMouseEnter={() => {
         setIsHovered(true);
@@ -187,7 +189,7 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
         transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
         transition: isHovered ? 'transform 0.15s ease-out' : 'transform 0.5s ease-out',
       }}
-      className={`group relative flex-shrink-0 w-[84vw] sm:w-[360px] lg:w-[400px] rounded-2xl bg-surface border border-line p-4 transition-colors duration-500 hover:border-accent select-none flex flex-col justify-between overflow-hidden ${primaryUrl ? 'cursor-pointer' : ''}`}
+      className={`group relative flex-shrink-0 w-[84vw] sm:w-[360px] lg:w-[400px] rounded-2xl bg-surface border border-line p-4 transition-colors duration-500 hover:border-accent select-none flex flex-col justify-between overflow-hidden ${primaryUrl || caseUrl ? 'cursor-pointer' : ''}`}
     >
       {/* Image */}
       <div className="relative w-full h-[230px] sm:h-[260px] rounded-xl overflow-hidden bg-navy-deep/70 mb-4">
@@ -241,7 +243,11 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
             </span>
             <div className="flex flex-col">
               <h4 className="font-sans font-bold text-sm sm:text-base text-white uppercase tracking-tight leading-tight">
-                {primaryUrl ? (
+                {caseUrl ? (
+                  <Link to={caseUrl} className="focus-ring rounded-sm hover:text-accent transition-colors">
+                    {tr(project.title)}
+                  </Link>
+                ) : primaryUrl ? (
                   <a
                     href={primaryUrl}
                     target="_blank"
@@ -255,7 +261,7 @@ function ProjectCard({ project, isHoveredSibling, onHoverStart, onHoverEnd }) {
                 )}
               </h4>
               <span className="font-mono text-xs tracking-wider text-accent/90 mt-1">
-                {tr(project.category)} / {project.year}
+                {[tr(project.category), project.year].filter(Boolean).join(' / ')}
               </span>
             </div>
           </div>

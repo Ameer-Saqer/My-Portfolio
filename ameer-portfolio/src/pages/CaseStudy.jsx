@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { featuredProjects, getLiveUrl, getRepoUrl } from '../data/content';
+import { caseStudyProjects, getLiveUrl, getRepoUrl } from '../data/content';
 import { Link } from '../router';
 import { useLang } from '../i18n/LanguageContext';
 import KindBadge from '../components/KindBadge';
@@ -76,8 +76,8 @@ function NarrativeRow({ label, children, index }) {
 
 export default function CaseStudy({ slug }) {
   const { t, tr } = useLang();
-  const index = featuredProjects.findIndex((p) => p.slug === slug);
-  const project = featuredProjects[index];
+  const index = caseStudyProjects.findIndex((p) => p.slug === slug);
+  const project = caseStudyProjects[index];
 
   // Title + description per project and language
   useEffect(() => {
@@ -110,7 +110,7 @@ export default function CaseStudy({ slug }) {
   const cs = project.caseStudy;
   const live = getLiveUrl(project);
   const repo = getRepoUrl(project);
-  const next = featuredProjects[(index + 1) % featuredProjects.length];
+  const next = caseStudyProjects[(index + 1) % caseStudyProjects.length];
   const title = tr(project.title);
   const frameUrl = live ? hostOf(live) : tr(project.shortTitle);
 
@@ -197,7 +197,7 @@ export default function CaseStudy({ slug }) {
                 ['type', tr(project.category)],
                 ['role', tr(project.role)],
                 ['year', project.year],
-              ].map(([key, value]) => (
+              ].filter(([, value]) => value).map(([key, value]) => (
                 <div key={key} className="py-4 border-b border-line">
                   <dt className="font-mono text-[11px] tracking-[0.22em] text-accent uppercase mb-1">{t(`caseStudy.${key}`)}</dt>
                   <dd className="font-sans text-sm sm:text-base font-semibold text-white">{value}</dd>
@@ -283,7 +283,7 @@ export default function CaseStudy({ slug }) {
                   {tr(next.title)}
                 </span>
                 <span className="font-mono text-xs text-muted tracking-wider uppercase">
-                  {tr(next.category)} · {next.year}
+                  {[tr(next.category), next.year].filter(Boolean).join(' · ')}
                 </span>
               </div>
               <div className="md:col-span-5 relative rounded-2xl overflow-hidden aspect-[16/10] bg-navy-deep">

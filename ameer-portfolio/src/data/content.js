@@ -51,6 +51,7 @@ export const stats = [
 
 // Project "kind" decides the honesty badge shown on cards and case studies.
 export const projectKinds = {
+  client: { en: "Client website", ar: "موقع لعميل" },
   product: { en: "Own product · Founder", ar: "منتج خاص · مؤسّس" },
   company: { en: "Company website", ar: "موقع لشركة" },
   concept: { en: "Concept project", ar: "مشروع مفاهيمي" },
@@ -66,6 +67,49 @@ export const projectKinds = {
 export const projects = [
   {
     id: "01",
+    slug: "level-up",
+    featured: true,
+    kind: "client",
+    title: { en: "Level Up — Barber Shop", ar: "Level Up — صالون حلاقة" },
+    shortTitle: { en: "Level Up", ar: "Level Up" },
+    category: { en: "Barbershop · Jacksonville Beach, FL", ar: "صالون حلاقة · جاكسونفيل بيتش، فلوريدا" },
+    year: "", // TODO(Ameer): confirm the year the site was built
+    role: {
+      en: "Design & front-end development (UI/UX design and full build)",
+      ar: "التصميم وتطوير الواجهات الأمامية (تصميم UI/UX والبناء الكامل)",
+    },
+    description: {
+      en: "A website for a barbershop that presents its services and pricing, location and opening hours, with a clear “Book now” call to action.",
+      ar: "موقع لصالون حلاقة يعرض خدماته وأسعاره، وموقعه وساعات عمله، مع دعوة واضحة لـ«احجز الآن».",
+    },
+    image: "/projects/level-up-card.webp",
+    imageAlt: { en: "Level Up Barber Shop website homepage", ar: "الصفحة الرئيسية لموقع صالون Level Up" },
+    techStack: ["React", "Tailwind CSS"],
+    live: "https://level-up-barbershop.vercel.app",
+    repo: "",
+    caseStudy: {
+      overview: {
+        en: "Level Up is a barbershop in Jacksonville Beach, Florida. I designed and built its website, which presents the shop's services and pricing, location and opening hours, with a clear “Book now” call to action.",
+        ar: "Level Up صالون حلاقة في جاكسونفيل بيتش بولاية فلوريدا. صمّمتُ موقعه وبنيته، وهو يعرض خدمات الصالون وأسعاره، وموقعه وساعات عمله، مع دعوة واضحة لـ«احجز الآن».",
+      },
+      goal: null,
+      whatIDid: {
+        en: "I handled the website end to end: the UI/UX design and the full front-end build in React and Tailwind CSS — services and pricing, location and opening hours, and the “Book now” call to action.",
+        ar: "تولّيتُ الموقع من البداية إلى النهاية: تصميم الواجهات وتجربة المستخدم UI/UX، والبناء الكامل للواجهة الأمامية بـReact وTailwind CSS — الخدمات والأسعار، الموقع وساعات العمل، ودعوة «احجز الآن».",
+      },
+      design: null,
+      uiux: null,
+      development: null,
+      outcome: null, // no results or numbers — do not add
+      screens: [
+        { src: "/projects/level-up.webp", w: 1280, h: 4884, caption: { en: "Homepage — desktop", ar: "الصفحة الرئيسية — الحاسوب" } },
+        // TODO: add mobile screenshots once they are in /public/projects/
+      ],
+    },
+    isTall: true,
+  },
+  {
+    id: "02",
     slug: "kafeeli",
     featured: true,
     kind: "product",
@@ -127,7 +171,7 @@ export const projects = [
     isTall: true,
   },
   {
-    id: "02",
+    id: "03",
     slug: "ocean",
     featured: true,
     kind: "company",
@@ -182,9 +226,9 @@ export const projects = [
     isMockup: true,
   },
   {
-    id: "03",
+    id: "04",
     slug: "bakery",
-    featured: true,
+    featured: false, // moved to "More projects" when Level Up was added; case study still live
     kind: "concept",
     title: { en: "Bakery — “Freshly Baked”", ar: "مخبز — Freshly Baked" },
     shortTitle: { en: "Freshly Baked", ar: "Freshly Baked" },
@@ -232,7 +276,7 @@ export const projects = [
     isTall: true,
   },
   {
-    id: "04",
+    id: "05",
     slug: "kafeeli-dashboard",
     kind: "product",
     title: { en: "Kafeeli — Sponsor Dashboard", ar: "كفيلي — لوحة تحكم الكفيل" },
@@ -250,7 +294,7 @@ export const projects = [
     caseLink: "kafeeli",
   },
   {
-    id: "05",
+    id: "06",
     slug: "ramadan-challenge",
     kind: "personal",
     title: { en: "Ramadan Challenge", ar: "تحدّي رمضان" },
@@ -269,7 +313,7 @@ export const projects = [
     isTall: true,
   },
   {
-    id: "06",
+    id: "07",
     slug: "autoverse",
     kind: "concept",
     title: { en: "AutoVerse — Car Rental", ar: "AutoVerse — تأجير سيارات" },
@@ -292,6 +336,8 @@ export const projects = [
 
 export const featuredProjects = projects.filter((p) => p.featured);
 export const otherProjects = projects.filter((p) => !p.featured);
+// Every project with a case study gets a /work/:slug page (featured first)
+export const caseStudyProjects = [...featuredProjects, ...otherProjects].filter((p) => p.caseStudy);
 
 export const getLiveUrl = (p) => (p.live && !p.liveDown ? p.live : "");
 export const getRepoUrl = (p) => (p.repo && !p.repoDown ? p.repo : "");
