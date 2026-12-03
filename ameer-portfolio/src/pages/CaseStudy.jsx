@@ -116,7 +116,7 @@ export default function CaseStudy({ slug }) {
 
   const narrative = [
     ['goal', cs.goal],
-    ['challenge', cs.challenge],
+    ['whatIDid', cs.whatIDid],
     ['design', cs.design],
     ['uiux', cs.uiux],
     ['development', cs.development],
@@ -219,7 +219,7 @@ export default function CaseStudy({ slug }) {
         </div>
       </header>
 
-      {/* 3–7. Goal, challenge, design, UI/UX, development */}
+      {/* 3–7. Goal, what I did, design, UI/UX, development */}
       {narrative.length > 0 && (
         <section className="bg-silver text-ink py-16 sm:py-24 px-5 sm:px-8 lg:px-14">
           <div className="max-w-7xl mx-auto">

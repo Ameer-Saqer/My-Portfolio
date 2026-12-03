@@ -197,9 +197,9 @@ export default function Contact() {
 
               <p className="font-sans text-sm sm:text-base text-muted leading-relaxed mb-6 max-w-md">{t('contact.description')}</p>
 
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-line bg-surface/60 mb-6">
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border border-line bg-surface/60 mb-6 max-w-full">
                 <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.85)] flex-shrink-0" />
-                <span className="font-mono text-[11px] sm:text-xs tracking-wider text-accent uppercase font-bold">
+                <span className="font-mono text-[11px] sm:text-xs tracking-wider text-accent uppercase font-bold leading-relaxed">
                   {t('contact.availability')}
                 </span>
               </div>

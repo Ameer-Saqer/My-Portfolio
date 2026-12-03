@@ -95,7 +95,10 @@ export const projects = [
         en: "Bring sponsors and orphans together in one place, and make every sponsorship payment trackable.",
         ar: "جمع الكفلاء والأيتام في مكان واحد، وجعل كل دفعة كفالة قابلة للمتابعة.",
       },
-      challenge: null, // TODO(Ameer): what was the hardest problem to solve?
+      whatIDid: {
+        en: "I founded Kafeeli and handle both design and front-end: I designed the full sponsor journey in Figma (80 screens) and I'm building the landing pages and the sponsor dashboard in React and Tailwind CSS, with full Arabic RTL.",
+        ar: "أسّستُ كفيلي وأتولّى التصميم والواجهة الأمامية معاً: صمّمتُ رحلة الكفيل كاملةً في Figma (80 شاشة)، وأبني الصفحات التعريفية ولوحة تحكم الكفيل بـReact وTailwind CSS مع دعم كامل للعربية RTL.",
+      },
       design: {
         en: "I designed the full sponsor journey in Figma as an 80-screen flow — public pages for organizations, how it works, about and contact, through to the sponsor dashboard.",
         ar: "صمّمتُ رحلة الكفيل كاملةً في Figma من خلال 80 شاشة — من الصفحات التعريفية للمؤسسات، وطريقة العمل، ومن نحن، وتواصل معنا، وصولاً إلى لوحة تحكم الكفيل.",
@@ -155,7 +158,10 @@ export const projects = [
         en: "Bring the company's approved design to the web as a full website covering services, projects, blog and contact.",
         ar: "نقل التصميم المعتمد للشركة إلى موقع كامل على الإنترنت يغطي الخدمات والمشاريع والمدونة والتواصل.",
       },
-      challenge: null, // TODO(Ameer)
+      whatIDid: {
+        en: "I built the front-end: I took the company's UI/UX design file and developed it into eight responsive pages — services, projects, blog, contact and a custom 404 — then tested them across browsers.",
+        ar: "بنيتُ الواجهة الأمامية: استلمتُ ملف تصميم UI/UX الخاص بالشركة وطوّرته إلى ثماني صفحات متجاوبة — الخدمات، المشاريع، المدونة، التواصل، وصفحة 404 مخصّصة — ثم اختبرتُها على متصفحات مختلفة.",
+      },
       design: {
         en: "The visual design was provided by the company as a UI/UX file. My job was to translate it faithfully into the browser.",
         ar: "التصميم البصري مقدّم من الشركة كملف UI/UX، وكانت مهمّتي نقله بدقة إلى المتصفح.",
@@ -184,7 +190,10 @@ export const projects = [
     shortTitle: { en: "Freshly Baked", ar: "Freshly Baked" },
     category: { en: "Small-business website", ar: "موقع لنشاط تجاري صغير" },
     year: "2026",
-    role: { en: "Front-end development", ar: "تطوير الواجهات الأمامية" }, // TODO(Ameer): did you also design it?
+    role: {
+      en: "Front-end development (built from an existing design)",
+      ar: "تطوير الواجهات الأمامية (مبنيّ من تصميم جاهز)",
+    },
     description: {
       en: "A concept website for a bakery: warm and appetising, with menu, gallery and visit sections.",
       ar: "موقع مفاهيمي لمخبز بطابع دافئ وشهيّ، يضم قائمة المنتجات ومعرض الصور وقسم الزيارة.",
@@ -195,7 +204,7 @@ export const projects = [
     live: "https://ameer-saqer.github.io/Bakery/",
     liveDown: true,
     repo: "https://github.com/Ameer-Saqer/Bakery",
-    repoDown: true, // repo URL currently returns 404 (private or renamed?)
+    // Ameer is making this repo public (returned 404 on 2026-12-03).
     caseStudy: {
       overview: {
         en: "A concept website for a local bakery, showing how a small food business can present its products and invite customers in.",
@@ -205,17 +214,17 @@ export const projects = [
         en: "Give a bakery a warm, appetising online presence where customers can browse the menu, see the gallery and find where to visit.",
         ar: "منح المخبز حضوراً دافئاً وشهيّاً على الإنترنت، يتصفّح فيه العملاء القائمة ويشاهدون المعرض ويعرفون مكان الزيارة.",
       },
-      challenge: null, // TODO(Ameer)
-      design: {
-        en: "A warm, appetising visual direction suited to a bakery, with the menu, gallery and visit information as the main sections.",
-        ar: "اتجاه بصري دافئ وشهيّ يناسب طبيعة المخبز، مع جعل القائمة والمعرض ومعلومات الزيارة أقساماً رئيسية.",
+      whatIDid: {
+        en: "I built the front-end from an existing design: the menu, gallery and visit sections, using HTML, CSS, Bootstrap and JavaScript.",
+        ar: "بنيتُ الواجهة الأمامية من تصميم جاهز: أقسام القائمة والمعرض والزيارة، باستخدام HTML وCSS وBootstrap وJavaScript.",
       },
-      uiux: null, // TODO(Ameer)
+      design: null, // not designed by Ameer — do not add
+      uiux: null, // not designed by Ameer — do not add
       development: {
         en: "Built with HTML, CSS, Bootstrap and JavaScript.",
         ar: "مبنيّ باستخدام HTML وCSS وBootstrap وJavaScript.",
       },
-      outcome: null, // concept project — no client outcome to report
+      outcome: null, // no results yet — do not add
       screens: [
         { src: "/projects/bakery.webp", w: 1280, h: 2728, caption: { en: "Homepage", ar: "الصفحة الرئيسية" } },
       ],
