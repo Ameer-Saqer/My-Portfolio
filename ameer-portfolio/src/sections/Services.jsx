@@ -9,6 +9,17 @@ import { FiCheck } from 'react-icons/fi';
 
 const EASE = [0.16, 1, 0.3, 1];
 
+function CheckItem({ children }) {
+  return (
+    <li className="flex items-start gap-3 font-sans text-sm text-white">
+      <span className="mt-0.5 w-5 h-5 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center flex-shrink-0">
+        <FiCheck aria-hidden="true" className="text-accent text-xs" />
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
 export default function Services() {
   const { t, tr } = useLang();
   const { main, supporting } = services;
@@ -64,12 +75,7 @@ export default function Services() {
               <h4 className="font-mono text-[11px] tracking-[0.22em] text-muted uppercase mb-4">{t('services.included')}</h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                 {main.includes.map((item) => (
-                  <li key={item.en} className="flex items-start gap-3 font-sans text-sm text-white">
-                    <span className="mt-0.5 w-5 h-5 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center flex-shrink-0">
-                      <FiCheck aria-hidden="true" className="text-accent text-xs" />
-                    </span>
-                    <span>{tr(item)}</span>
-                  </li>
+                  <CheckItem key={item.en}>{tr(item)}</CheckItem>
                 ))}
               </ul>
             </div>
@@ -102,6 +108,11 @@ export default function Services() {
                   <h3 className="font-sans font-bold text-lg sm:text-xl text-white uppercase tracking-tight">{tr(svc.title)}</h3>
                 </div>
                 <p className="font-sans text-sm text-muted leading-relaxed">{tr(svc.description)}</p>
+                <ul className="mt-5 pt-5 border-t border-line grid gap-3">
+                  {svc.includes.map((item) => (
+                    <CheckItem key={item.en}>{tr(item)}</CheckItem>
+                  ))}
+                </ul>
               </motion.article>
             ))}
           </div>

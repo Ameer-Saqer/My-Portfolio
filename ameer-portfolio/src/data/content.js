@@ -170,8 +170,6 @@ export const projects = [
         { src: "/projects/kafeeli-mobile-about.webp", w: 720, h: 1350, device: "mobile", caption: { en: "About", ar: "من نحن" } },
       ],
     },
-    // Home-page card behaviour
-    isTall: true,
   },
   {
     id: "03",
@@ -370,6 +368,11 @@ export const services = {
         en: "Clear, intuitive interfaces designed to make digital experiences easier to understand and use.",
         ar: "واجهات واضحة وسهلة الاستخدام، مصمّمة لتجعل التجربة الرقمية أسهل في الفهم والاستخدام.",
       },
+      includes: [
+        { en: "User flows & wireframes", ar: "مسارات المستخدم والمخططات الأولية" },
+        { en: "High-fidelity UI in Figma", ar: "واجهات عالية الدقة في Figma" },
+        { en: "Clickable prototypes", ar: "نماذج أولية قابلة للنقر" },
+      ],
     },
     {
       index: "03",
@@ -378,6 +381,11 @@ export const services = {
         en: "Responsive, polished, and interactive interfaces built with attention to detail.",
         ar: "واجهات متجاوبة ومتقنة وتفاعلية، مبنيّة باهتمام بأدق التفاصيل.",
       },
+      includes: [
+        { en: "Responsive React + Tailwind", ar: "واجهات متجاوبة بـReact وTailwind" },
+        { en: "Arabic (RTL) & English", ar: "العربية (RTL) والإنجليزية" },
+        { en: "Animations & performance polish", ar: "الحركات وتحسين الأداء" },
+      ],
     },
   ],
 };
